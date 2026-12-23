@@ -1,130 +1,78 @@
-# STYLE.md — LossRun Universal 9:16 Animation Spec
-> **Signature Identity:** Architectural Daylight-to-Dusk Cel-Shaded 3D + Snappy 2D Billboard Stickman/Minimalist Rigs + Tactical HUD Overlays  
-> **Target Format:** Vertical `1080×1920` (9:16), `30 fps`, H.264 `.mp4`  
-> **Engine Stack:** Three.js (WebGL) + HTML/CSS/Canvas 2D Overlays + Playwright Frame Capture + FFmpeg + Edge-TTS
+# STYLE.md — LossRun Universal 9:16 Animation Spec (v2.0)
+> **Identity:** Stylized Architectural Daylight-to-Dusk 3D + Bold-Outlined 2D Stickman Rigs + Tactical HUD Overlays
+> **Format:** Vertical `1080×1920` (9:16), `30 fps`, H.264 `.mp4`
+> **Stack:** Three.js (WebGL) + Native `1080×1920` HTML/CSS/Canvas Overlays + Playwright + FFmpeg + Edge-TTS
 
 ---
 
-## 1. Core Creative Direction (The "LossRun" Signature)
-This style blends the best strengths of top Shorts animators while staying fast to render in pure code and unmistakably unique:
-- **Environments (Inspired by Kira / Stylized Diorama):** Colorful, open-air, lived-in low-poly/cel-shaded 3D worlds with crisp architecture, warm skies, and strong depth—never empty void, never claustrophobic tight boxes.
-- **Characters (Tactical Minimalist / Stickman):** Bold-outlined 2D billboarded rigs (`CanvasTexture` or SVG-to-Plane) with snappy, exaggerated poses. Zero stiff 3D hands or uncanny faces.
-- **Pacing & Twists (Tactical Visual Resets):** Sudden camera scale shifts (street-level POV → God's-eye tactical map → thermal/HUD overlay) and crisp freeze-frame accents on key reveals.
+## 1. The 70-20-10 Color Rule (Zero AI-Slop Neon)
+Never default to crushed black voids or oversaturated purple/blue neon. Every frame must strictly balance three color tiers:
+
+- **70% — Dominant Base (Atmosphere & World):** Calm, airy architectural neutrals and procedural sky gradients so the scene never feels cramped or tiring:
+  - Daylight Setup: `#E2E8F0` (cool concrete/walls), `#94A3B8` (slate streets/desks), sky dome `#38BDF8` → `#FDBA74`
+  - Dusk / Escalation: `#1E293B` (matte slate), `#334155` (asphalt/steel), sky dome `#1E1B4B` → `#4C1D95` → `#EA580C`
+- **20% — Secondary Structure (Depth & Variety):** Playful, matte props that give scenes personality without stealing focus from the hero:
+  - `#0D9488` (Teal — robots, desks, vehicles, kiosks)
+  - `#FACC15` (Hazard Yellow — conveyor stripes, signs, paper folders, highlights)
+  - `#22C55E` (Fresh Green — foliage, "OK" badges, status indicators)
+- **10% — Accent (Eye Magnet & Action):** Reserved strictly for the protagonist, critical twists, and active UI:
+  - `#EA580C` (Safety Orange — hero stickman hoodie, active caption word)
+  - `#DC2626` (Signal Crimson — shredder/alert states, 100% limit rings, twist callouts)
+
+*Ink Outlines:* Solid `#0F172A` (`4px–6px` on 2D rigs; thin inverted-hull outline on key 3D props). No blurry glowing drop-shadows.
 
 ---
 
-## 2. Color Theme & Atmosphere (Colorful, Playful, High-Contrast)
-Never default to boring pitch-black voids, generic glowing navy, or purple-neon AI slop. The world should feel **bright, tactile, playful, and readable on a phone screen in sunlight**.
-
-### Master Palette (`LossRun Daylight & Dusk`)
-| Role | Hex | Usage |
-| :--- | :--- | :--- |
-| **Hero Primary (Accent)** | `#EA580C` | Main character hoodie/jacket, key highlights, active caption word |
-| **Hero Secondary (Alert)** | `#DC2626` | Danger zones, target circles, timers, warning badges, twists |
-| **Sky / Horizon (Day/Dusk)** | `#FDBA74` → `#A855F7` → `#38BDF8` | Smooth multi-stop procedural sky dome gradient (warm golden hour / playful twilight) |
-| **Environment Neutral Light** | `#E5E7EB` | Sidewalks, concrete roofs, bright walls, clean card backgrounds |
-| **Environment Neutral Mid** | `#64748B` | City streets, metal props, distant towers, muted shadows |
-| **Environment Neutral Dark** | `#1E293B` | Ink outlines (`#0F172A` preferred), deep asphalt, night sky shift |
-| **Playful Pop Props** | `#0D9488` (Teal), `#FACC15` (Taxi/Hazard Yellow), `#22C55E` (Foliage/Go) | Secondary vehicles, trees, signs, buses, umbrellas, UI pills |
-
-### Dynamic Mood Shifting (Context-Aware)
-- **Playful / Setup / Action (Default):** Warm golden-hour or crisp bright-daylight sky dome (`HemisphereLight` + warm directional sun). Clean, cheerful colors with zero heavy fog.
-- **Tense / Twist / Night:** Shift sky dome to deep dusk indigo (`#1E1B4B` → `#4C1D95` → `#F97316`), keep props clearly rim-lit so nothing ever turns muddy black.
-- **Data / Scanner / Reveal:** Snap instantaneously to a **Thermal / Blueprint / Tactical HUD mode** (e.g., deep violet `#3B0764` background with bright yellow `#FDE047` heat silhouettes and crisp white corner brackets) for `1.5s–3.0s`.
+## 2. Dynamic Scene Switching & Pacing Rule
+- **Target Rhythm:** Shift visual state roughly every **2.0–3.0 seconds** — driven by **context**, not a robotic stopwatch:
+  - **Fast beats (1.5s–2.2s):** Hooks, escalation, spawning clones, lists, alarms.
+  - **Story beats (2.5s–3.5s):** Explaining a mechanism (conveyor belt, reading stack) so the viewer actually absorbs it.
+  - **Twists (0.8s–1.2s freeze/dropout):** Cut music to dead silence, hold tension, then slam the visual reveal.
+- **Pattern Interrupt Rotation:** Never repeat the same camera angle twice in a row. Alternate between:
+  1. Street/desk-level hero shot (slight dolly/push-in)
+  2. 90° overhead tactical map / cutaway diagram
+  3. Close-up prop / reaction shot (squash-and-stretch)
+  4. High-contrast Scanner / HUD overlay (`#3B0764` violet or `#0F172A` slate + `#FDE047`/`#FB923C` data graphics)
 
 ---
 
-## 3. Environment & Background Density Rules
-Inspired by the spatial balance of *Kira* (`2j2RRADDipE`): **Not empty, not cramped.**
-
-- **Layering Rule (Always 3 Depth Planes):**
-  1. **Foreground (0m–6m):** Hero character, immediate interactive prop (car, desk, barrier, bus seat, crate), crisp ground markings (crosswalk stripes, road dashes, floor tiles).
-  2. **Midground (6m–30m):** Repeating modular buildings/trees/racks with lit/colored window grids, crowds/silhouettes, street lamps, and signage. Leave at least **35–45% open breathing room** above the character so captions and sky read cleanly.
-  3. **Background (30m+):** Stylized skyline silhouette + vivid gradient sky dome + subtle drifting clouds or flying birds/particles for passive life.
-- **Never use raw blank planes:** Floors always get subtle procedural grid/asphalt/grass/tile CanvasTextures (`roughness: 0.85–0.95`, flat/matte—zero plastic glare).
-- **Zero Expensive Shadows:** Use crisp contact shadow blobs (`MeshBasicMaterial` dark oval at `y = 0.01`) under every character/car instead of heavy PCF shadow maps. Renders **3×–4× faster** and looks cleaner.
+## 3. Background & Environment Density
+- **3 Depth Planes Always:**
+  1. **Foreground (0–6m):** Hero, desk/road/prop, contact shadow blob (`MeshBasicMaterial` oval at `y=0.01` — faster and cleaner than heavy PCF shadows).
+  2. **Midground (6–30m):** Modular office blocks, racks, trees, floating message cards, or repeating architecture with `InstancedMesh`. Leave **35–45% open breathing room** above the hero for sky and captions.
+  3. **Background (30m+):** Stylized skyline silhouette + vivid gradient sky dome + gentle drifting clouds/particles.
+- **Textures:** Subtle matte procedural `CanvasTexture` grids/asphalt/tile (`roughness: 0.85–0.95`). Zero blank raw planes, zero glossy plastic reflections.
 
 ---
 
-## 4. Characters & Props
-- **2D Billboarded Characters (Fast & Expressive):**
-  - Clean rounded stickman / minimalist torso silhouette with **bold `#0F172A` ink outline (`4px–6px`)**.
-  - Signature **Safety Orange (`#EA580C`)** hoodie/vest for the protagonist so the eye tracks them in every wide/aerial shot immediately.
-  - Background NPCs/crowds use muted variations (teal, slate, yellow, navy) with zero glow.
-  - Swap poses on narration beats (`idle`, `run`, `point`, `shocked`, `crouch`, `celebrate`, `driving`) using snappy 2-frame pop-ins + squash-and-stretch (`scaleY` `0.9 → 1.1 → 1.0`).
-- **Stylized 3D Props:**
-  - Low-poly, chunky, beveled silhouettes with flat shading or `MeshToonMaterial` (3-band gradient map) + optional inverted-hull black ink outline (`side: THREE.BackSide`).
-  - Use **InstancedMesh** for trees, crowds, traffic cars, umbrellas, and debris so the world feels big and alive without slowing down WebGL.
+## 4. Characters & 2D Billboarded Rigs
+- Crisp 2D minimalist/stickman rigs on camera-facing planes with bold `#0F172A` outlines.
+- **Protagonist:** Always `#EA580C` hoodie so the eye locks on in every wide or overhead shot.
+- **Animation:** Snappy 2-frame pose swaps (`idle`, `wave`, `shocked`, `read_fast`, `thumbs_up`, `poof`) with quick squash-and-stretch (`scaleY: 0.88 → 1.12 → 1.0`).
 
 ---
 
-## 5. Custom Typography & Subtitles (CSS/Canvas Overlay)
-Always render typography in native **`1080×1920`** HTML/CSS over the WebGL canvas so text stays razor-sharp even if WebGL runs at `0.72` scale.
-
-### Font Stack (Load via Google Fonts / Local `.woff2`)
-- **Primary Display / Subtitles:** **`Archivo Black`** or **`Space Grotesk` (800 ExtraBold)** — bold, geometric, playful, ultra-legible on mobile.
-- **HUD / Timers / Tactical Labels:** **`JetBrains Mono` (700 Bold)** — crisp monospaced numbers, coordinates, and status tags.
-
-### Subtitle Rules
-- **Chunking:** **2–3 words max** per beat (never long sentences).
-- **Placement:** Centered horizontally, lower-third safe zone (`bottom: 24%`–`28%` from bottom edge, clearing Shorts UI buttons/description).
-- **Styling (Zero AI Glow):**
-  - Text color: Crisp Off-White (`#FFFFFF`).
-  - Active spoken word: **Safety Orange (`#FB923C`)** or **Hazard Yellow (`#FACC15`)** with subtle `scale(1.08)` pop on word start.
-  - Readability outline: Solid **`#0F172A` stroke (`-webkit-text-stroke: 6px #0F172A; paint-order: stroke fill;`)** + crisp hard drop shadow (`4px 4px 0px #0F172A`). Zero blurry neon glow.
-- **No Emojis** in production captions or UI cards.
-
-### Tactical UI / HUD Overlays
-- **Top Safe Zone (`top: 10%`–`16%`):** Short context pills or live counters (e.g., `24:00:00`, `10 MILES`, `MILE 2 / 10`, `$100,000,000`).
-- **Map / Diagram Cuts:** At least once per 15–20 seconds, pull straight overhead (90° top-down) and draw a clean animated SVG/Canvas ring, arrow, or progress path over the 3D world.
+## 5. Custom Typography & Subtitles (Native 1080×1920 Overlay)
+- **Primary Subtitle Font:** `Archivo Black` (fallback: `Space Grotesk` 800 ExtraBold).
+- **HUD / Counters Font:** `JetBrains Mono` 700 Bold.
+- **Chunking:** 2–3 words max per beat.
+- **Safe Zone:** Centered horizontally at `bottom: 24%–28%` (clears Shorts UI). Top status pills at `top: 10%–16%`.
+- **Styling:** Crisp `#FFFFFF` text, active spoken word in `#FB923C` or `#FACC15` with `scale(1.08)` pop, solid `-webkit-text-stroke: 6px #0F172A; paint-order: stroke fill;`, hard shadow `4px 4px 0px #0F172A`. Zero neon glow, zero emojis.
 
 ---
 
-## 6. Camera, Pacing & Retention Rules
-- **The 0:00–0:03 Hook (Zero Slow Starts):**
-  - Frame 1 starts **mid-action** (fast camera push-in, moving background, hero already visible at `top-half/center`).
-  - Within `1.5s`, cut to a **dramatic scale jump** (e.g., street close-up → soaring aerial pullback showing the whole problem at once).
-- **Cut Rhythm:** Average shot duration **`1.8s–3.2s`**. Never hold a static camera for more than `3.0s`.
-- **Pattern Interrupts Every 3–5 Seconds:** Rotate between:
-  1. Dynamic hero tracking shot (low angle or slight dolly)
-  2. Overhead tactical map / diagram shot
-  3. POV / inside-vehicle / close-up prop shot
-  4. Thermal / scanner / freeze-frame HUD overlay
-- **Audio & Sound Design:**
-  - **Narration:** Edge-TTS at **`~150–165 WPM`** (energetic, curious, punchy—never sleepy documentary pace).
-  - **Music Bed:** Upbeat, playful-tense rhythmic track at `-18 dB` to `-22 dB`.
-  - **Hard Silence Dropouts:** Cut music completely for **`0.8s–1.2s`** right before the main twist or clever solution, then slam back in with a crisp bass hit or relay click.
-  - **Foley SFX:** Subtle whooshes on camera whips, soft pops on UI pills, mechanical ticks on timers.
+## 6. Audio & Sound Design
+- **Narration:** Edge-TTS at `~155–165 WPM` (curious, brisk, punchy).
+- **Music Bed:** Upbeat playful-tense loop at `-18 dB` to `-22 dB`.
+- **Hard Silence Dropout:** Cut music completely for `1.0s–1.2s` right before the twist, then slam back in with a crisp bass hit/relay click.
+- **Foley:** Subtle whooshes on camera whips, pops on UI pills, mechanical clicks on paper shredders/timers.
 
 ---
 
-## 7. Universal Pipeline & Automated QA Checklist
-Before finalizing any render, the agent must verify:
-1. **Resolution & Frame Rate:** `1080×1920`, `30 fps`, exact audio/video duration match, loudness `-14 LUFS` (±1 dB).
-2. **Color & Lighting Check:** Extract 6–8 preview frames across Day, Dusk, and HUD beats—confirm bright readability, crisp outlines, zero crushed-black frames, and clear `#EA580C` hero pop.
-3. **Safe-Zone Audit:** Confirm subtitles (`bottom: 24%–28%`), top badges (`top: 10%–16%`), and HUD tables never collide with Shorts icons (right rail) or video title (bottom edge).
-4. **Resumable Chunk Rendering:** Render in `10s` (`300-frame`) chunks (`c00`, `c01`, …) at `WEBGL_SCALE = 0.72` (upscaled smoothly behind native `1080×1920` overlays) so any single-scene tweak re-renders only that chunk.
- hard cut to a new angle.
-  - A character pose/expression shift.
-  - A prop reveal, highlight glow, or particle burst.
-  - A camera push/pull or environmental lighting shift.
-
----
-
-## 5. Talking Style, Audio & Captions
-
-### 5.1 Talking Style (Voiceover Direction)
-- **Tone:** Grounded, intimate, cinematic storyteller—calm authority with controlled emotional weight. Never over-hyped or "YouTuber shouty."
-- **Pacing:** ~`135–155 WPM` average. Slow down to `~110 WPM` on reveals, numbers, and punchlines; tighten slightly during action beats.
-- **Sentence Structure:** Short, punchy, visual phrases (5–12 words per sentence). Heavy use of present tense for immediacy.
-- **Pause Discipline:** Insert deliberate **`0.4s–0.8s` micro-pauses** right *before* the twist, name reveal, or timestamp ("...a watch, stopped at [0.5s] 12:15.").
-- **Hook vs. Punchline:** Deliver hooks flat-and-tense (intrigue); deliver punchlines slower, lower-register, and let the SFX/music swell underneath.
-
-### 5.2 Audio Vibe & Mix
-- **Music Mood:** Minimalist cinematic underscore—low ambient drones, subtle pulsing bass for tension, sparse piano/strings for emotional beats. No cluttered lyrics.
-- **Mixing & Ducking:**
-  - Voiceover normalized to **`-14 LUFS`** (crisp, centered, slight warm low-mid boost).
-  - Background music ducked to **`-22 dB to -26 dB`** under speech; swell to **`-14 dB to -16 dB`** during pauses/reveals.
+## 7. Pipeline & QA
+- Render in resumable `10s` (`300-frame`) chunks at `WEBGL_SCALE = 0.72` upscaled smoothly behind native `1080×1920` overlays.
+- Verify: `1080×1920`, `30 fps`, `-14 LUFS` (±1 dB), exact audio/video sync, zero black/empty frames, and clean safe-zone placement across 6+ extracted preview frames.
+ music ducked to **`-22 dB to -26 dB`** under speech; swell to **`-14 dB to -16 dB`** during pauses/reveals.
 - **Key SFX Cues (sync tightly to frames):**
   - Low sub-boom / thud on scene transitions and timestamp cards.
   - Sonar ping / water rumble / ticking watch / metallic creak / crowd murmur motivated by the exact prop on screen.
