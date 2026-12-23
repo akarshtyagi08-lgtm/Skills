@@ -1,131 +1,110 @@
-# STYLE.md — Procedural 3D Vertical Storytelling Spec (9:16)
-
-> **Target Stack:** Pure Three.js / HTML5 Canvas + `FFmpeg` / `MoviePy`  
-> **Resolution:** `1080 × 1920` (9:16 vertical, 30 fps)  
-> **Compatible Skills:** `threejs-skills`, `shot-director`, `webapp-testing`  
-> **Rule:** Original visual identity only. Never reproduce any reference creator's logo, watermark, font marks, or branding.
+# STYLE.md — LossRun Universal 9:16 Animation Spec
+> **Signature Identity:** Architectural Daylight-to-Dusk Cel-Shaded 3D + Snappy 2D Billboard Stickman/Minimalist Rigs + Tactical HUD Overlays  
+> **Target Format:** Vertical `1080×1920` (9:16), `30 fps`, H.264 `.mp4`  
+> **Engine Stack:** Three.js (WebGL) + HTML/CSS/Canvas 2D Overlays + Playwright Frame Capture + FFmpeg + Edge-TTS
 
 ---
 
-## 1. Visual Aesthetics & Rendering Specs
-
-### 1.1 Visual Style & Geometry Complexity
-- **Style:** Stylized low-poly / primitive-driven 3D cinematic storytelling (diorama feel, never photorealistic).
-- **Geometry Budget:** Clean, readable silhouettes built from Three.js primitives (`SphereGeometry`, `CylinderGeometry`, `CapsuleGeometry`, `BoxGeometry`, `LatheGeometry`, extruded `ShapeGeometry`).
-  - Characters: 12–24 segments per sphere/capsule; sharp readability at mobile distance.
-  - Hero Props (trains, ships, submarines, bows, watches): low-to-mid poly beveled boxes/cylinders with 1–2 focal emissive or metallic accents.
-  - Environments: modular ground planes, low-poly terrain ridges, instanced crowds/trees (`InstancedMesh`) for large scenes.
-- **Composition Rule:** Single clear focal subject per shot. Use generous negative space in the **top 30%** for captions and keep the primary subject/action anchored in the **middle-to-lower 50%**.
-
-### 1.2 Lighting, Shadows, Fog & Materials
-- **Lighting Rig (3-point moody minimum):**
-  - `HemisphereLight` at low intensity (`0.25–0.45`) to keep shadows rich, never crushed to pure `#000000` unless intentionally silhouetting.
-  - Strong directional **Key Light** (`1.4–2.5`) angled 35°–55° off-camera for dramatic silhouette and rim contrast.
-  - Colored **Accent / Practical Lights** motivated by the scene (flashlight cones via `SpotLight` + additive volumetric cone mesh, sonar green glow, warm cockpit/lamp bounce, glowing emissive weapons/beacons).
-- **Shadows:** Soft PCF shadows (`PCFSoftShadowMap`, `1024×1024` or `2048×2048` map). Ground contact shadows are mandatory so characters/props never look floating.
-- **Atmosphere & Fog:** `THREE.FogExp2` matched to the horizon/background color (`density: 0.015–0.045`). For underwater or tense interior scenes, add subtle drifting dust/bubble particles (`THREE.Points`) and additive volumetric light shafts.
-- **Materials:**
-  - Default surface: `MeshStandardMaterial` with high roughness (`0.75–0.92`) and low metalness (`0.0–0.1`) for a matte, tactile diorama look.
-  - Metals/water/optics: roughness `0.2–0.45`, metalness `0.6–0.9`.
-  - Water/oil surfaces: animated vertex-wave plane or normal-shifted dark reflective plane catching a crisp vertical sun/moon specular path.
-  - No heavy external texture packs required—prefer procedural canvas textures (stripes, weathering, stenciled text, fabric grain, water ripples).
-
-### 1.3 Original Channel Color Theme ("Obsidian & Ember")
-A sharp, minimalist dark-and-accent brand identity that keeps contrast high without looking neon or cluttered:
-
-| Role | Name | Hex | Usage |
-|---|---|---|---|
-| **Primary BG** | Matte Obsidian | `#0E1116` | Deep night skies, dark interiors, fade frames, caption card backs |
-| **Secondary BG** | Slate Charcoal | `#1A2029` | Ground planes, fog horizon blends, architectural shadows |
-| **Ambient Cool** | Abyssal Teal | `#1E3A4C` | Underwater scenes, moonlight bounce, cool rim fills |
-| **Neutral Text** | Crisp Ivory | `#F3F4F6` | Primary captions, bold labels, key highlights |
-| **Muted Text** | Ash Silver | `#9AA4B2` | Inactive caption words, lower-third subtitles |
-| **Primary Accent** | Signal Amber | `#F59E0B` | Active keyword highlight, lower-third bar, warm fire/glow/UI pings |
-| **Secondary Accent** | Rust Ember | `#D9532F` | Danger states, impact flashes, explosions, critical callouts |
-| **Tactical Accent** | Sonar Mint | `#34D399` | Tech/radar/sonar readouts, safe/alive reveals (use sparingly) |
-
-- **Palette Rule:** Every scene should maintain **~70% dark/neutral tones, ~20% mid-tone environmental color, and ~10% accent color** so the eye snaps instantly to the focal point.
+## 1. Core Creative Direction (The "LossRun" Signature)
+This style blends the best strengths of top Shorts animators while staying fast to render in pure code and unmistakably unique:
+- **Environments (Inspired by Kira / Stylized Diorama):** Colorful, open-air, lived-in low-poly/cel-shaded 3D worlds with crisp architecture, warm skies, and strong depth—never empty void, never claustrophobic tight boxes.
+- **Characters (Tactical Minimalist / Stickman):** Bold-outlined 2D billboarded rigs (`CanvasTexture` or SVG-to-Plane) with snappy, exaggerated poses. Zero stiff 3D hands or uncanny faces.
+- **Pacing & Twists (Tactical Visual Resets):** Sudden camera scale shifts (street-level POV → God's-eye tactical map → thermal/HUD overlay) and crisp freeze-frame accents on key reveals.
 
 ---
 
-## 2. Characters, Props & On-Screen Elements
+## 2. Color Theme & Atmosphere (Colorful, Playful, High-Contrast)
+Never default to boring pitch-black voids, generic glowing navy, or purple-neon AI slop. The world should feel **bright, tactile, playful, and readable on a phone screen in sunlight**.
 
-### 2.1 Character Proportions & Rigging
-- **Proportions:** Stylized puppet ratio (~5.5–6 heads tall). Oversized rounded **shoulder joints** (distinct spheres), cylindrical/tapered limbs, clean pill/capsule torso, rounded head (~1.2× realistic scale for facial readability on phones).
-- **Faces:** Minimalist sculpted/textured geometry—no uncanny realism.
-  - Expressive flat eyebrows (rotated/translated by mood).
-  - Oval eyes with dark pupils + tiny white catchlight.
-  - Mouth swapped via simple shape/mesh state (`neutral`, `open_o`, `shout`, `grimace`, `slight_smile`).
-- **Props & Focal Objects:**
-  - Always scale slightly larger (+15%–25%) than real life so they read clearly in a 1080px-wide mobile frame (e.g., flashlight, watch, life jacket, arrow, sonar dial).
-  - Give hero props either a warm/cool rim light or subtle emissive trim.
+### Master Palette (`LossRun Daylight & Dusk`)
+| Role | Hex | Usage |
+| :--- | :--- | :--- |
+| **Hero Primary (Accent)** | `#EA580C` | Main character hoodie/jacket, key highlights, active caption word |
+| **Hero Secondary (Alert)** | `#DC2626` | Danger zones, target circles, timers, warning badges, twists |
+| **Sky / Horizon (Day/Dusk)** | `#FDBA74` → `#A855F7` → `#38BDF8` | Smooth multi-stop procedural sky dome gradient (warm golden hour / playful twilight) |
+| **Environment Neutral Light** | `#E5E7EB` | Sidewalks, concrete roofs, bright walls, clean card backgrounds |
+| **Environment Neutral Mid** | `#64748B` | City streets, metal props, distant towers, muted shadows |
+| **Environment Neutral Dark** | `#1E293B` | Ink outlines (`#0F172A` preferred), deep asphalt, night sky shift |
+| **Playful Pop Props** | `#0D9488` (Teal), `#FACC15` (Taxi/Hazard Yellow), `#22C55E` (Foliage/Go) | Secondary vehicles, trees, signs, buses, umbrellas, UI pills |
 
-### 2.2 Motion Style & Timing
-- **Animation Curve:** Smooth eased interpolation (`easeOutCubic` / `easeInOutQuad`) for camera and character gestures—avoid robotic linear keyframes.
-- **Idle Loops:** Characters are **never frozen**. Even during dialogue pauses, apply subtle micro-motion:
-  - Chest breathing scale (`1.00 → 1.02`, ~3.2s cycle).
-  - Slight head tilt/nod and eye blink every `3–5s`.
-  - Gentle boat/ship/water bobbing (`sin(t * 1.2) * 0.08`).
-- **Impact Reactions:** Use brief anticipation (`0.12s`), fast snap (`0.08s`), and damped overshoot/recoil (`0.25s`) for collisions, drops, explosions, or emotional reveals.
-
-### 2.3 Lower-Third & Info Cards (2D Canvas Overlay)
-- **Trigger:** Appear whenever introducing a new location, year, vessel, or named character.
-- **Layout:** Bottom-left aligned (`x: 64px`, `y: 1620px–1740px`), dark matte translucent pill/block (`rgba(14, 17, 22, 0.78)`), subtle backdrop feel.
-- **Signature Mark:** A crisp **4px vertical Signal Amber (`#F59E0B`) accent bar** on the left edge.
-- **Typography:**
-  - Line 1 (Title): Bold Uppercase Sans (`Inter`/`Montserrat` ExtraBold, `38px`, `#F3F4F6`).
-  - Line 2 (Subtitle): Medium Uppercase Sans (`22px`, `#9AA4B2`, wide letter-spacing `+0.08em`).
-- **Animation:** Slide in from left (`+24px → 0`, `0.25s easeOutCubic`), hold `2.5–3.5s`, fade out `0.2s`.
+### Dynamic Mood Shifting (Context-Aware)
+- **Playful / Setup / Action (Default):** Warm golden-hour or crisp bright-daylight sky dome (`HemisphereLight` + warm directional sun). Clean, cheerful colors with zero heavy fog.
+- **Tense / Twist / Night:** Shift sky dome to deep dusk indigo (`#1E1B4B` → `#4C1D95` → `#F97316`), keep props clearly rim-lit so nothing ever turns muddy black.
+- **Data / Scanner / Reveal:** Snap instantaneously to a **Thermal / Blueprint / Tactical HUD mode** (e.g., deep violet `#3B0764` background with bright yellow `#FDE047` heat silhouettes and crisp white corner brackets) for `1.5s–3.0s`.
 
 ---
 
-## 3. Camera Language & Shot Direction
+## 3. Environment & Background Density Rules
+Inspired by the spatial balance of *Kira* (`2j2RRADDipE`): **Not empty, not cramped.**
 
-### 3.1 Framing & 9:16 Safe Zones (`1080 × 1920`)
-- **Top Safe Zone (`0–220px`):** Keep free of critical faces/text (platform UI margin).
-- **Caption Zone (`320–560px`):** Upper-middle third. Keep sky, walls, or blurred background behind this band for maximum contrast.
-- **Hero Action Zone (`560–1450px`):** Primary subjects, eye-lines, trains/ships, props, and reveals.
-- **Lower UI Safe Zone (`1450–1920px`):** Reserve `1620–1760px` for lower-thirds; keep essential action above `1520px`.
-
-### 3.2 Core Shot Types & Average Duration
-- **Average Shot Duration (ASD):** `2.0 – 3.5 seconds` (faster `1.2–1.8s` during climax/action; slower `4.0–5.0s` for suspense holds).
-- **Shot Rotation (never repeat the same angle back-to-back):**
-  1. **Establishing Wide:** High/low angle showing scale, environment, and atmosphere (e.g., silhouette harbor, vast battlefield, night sea).
-  2. **Slow Push-In (Medium → Close):** `fov` tighten or dolly forward (`z: -0.5 to -1.8 units`) during rising tension.
-  3. **Extreme Close-Up (Prop/Evidence):** Life jacket name, stopped watch hands, glowing arrow tip, trembling hand.
-  4. **Over-the-Shoulder / POV / Cross-Section:** Split air/water view or bridge-to-ocean tension.
-  5. **Reaction Close-Up:** Face lit by practical light (sonar green, orange cabin glow, flashlight bounce).
-
-### 3.3 Transitions & Impact Triggers
-- **Primary Transition:** Clean hard cut synced to voiceover beat or SFX transient.
-- **Flashback / Time-Jump:** Instant desaturation to monochrome + brief `<<` rewind icon + subtle static/whoosh (`0.5s`).
-- **Underwater/Depth Reveal:** Vertical camera plunge through the water plane with fog color shift (`#0E1116` → `#0B202E`).
-- **Impact Camera Shake:** On collisions, depth charges, or dramatic reveals, apply high-frequency decaying sine jitter (`amplitude: 0.08–0.18`, `duration: 0.35–0.6s`, exponential decay).
+- **Layering Rule (Always 3 Depth Planes):**
+  1. **Foreground (0m–6m):** Hero character, immediate interactive prop (car, desk, barrier, bus seat, crate), crisp ground markings (crosswalk stripes, road dashes, floor tiles).
+  2. **Midground (6m–30m):** Repeating modular buildings/trees/racks with lit/colored window grids, crowds/silhouettes, street lamps, and signage. Leave at least **35–45% open breathing room** above the character so captions and sky read cleanly.
+  3. **Background (30m+):** Stylized skyline silhouette + vivid gradient sky dome + subtle drifting clouds or flying birds/particles for passive life.
+- **Never use raw blank planes:** Floors always get subtle procedural grid/asphalt/grass/tile CanvasTextures (`roughness: 0.85–0.95`, flat/matte—zero plastic glare).
+- **Zero Expensive Shadows:** Use crisp contact shadow blobs (`MeshBasicMaterial` dark oval at `y = 0.01`) under every character/car instead of heavy PCF shadow maps. Renders **3×–4× faster** and looks cleaner.
 
 ---
 
-## 4. Viewer Engagement, Retention & Virality Breakdown
+## 4. Characters & Props
+- **2D Billboarded Characters (Fast & Expressive):**
+  - Clean rounded stickman / minimalist torso silhouette with **bold `#0F172A` ink outline (`4px–6px`)**.
+  - Signature **Safety Orange (`#EA580C`)** hoodie/vest for the protagonist so the eye tracks them in every wide/aerial shot immediately.
+  - Background NPCs/crowds use muted variations (teal, slate, yellow, navy) with zero glow.
+  - Swap poses on narration beats (`idle`, `run`, `point`, `shocked`, `crouch`, `celebrate`, `driving`) using snappy 2-frame pop-ins + squash-and-stretch (`scaleY` `0.9 → 1.1 → 1.0`).
+- **Stylized 3D Props:**
+  - Low-poly, chunky, beveled silhouettes with flat shading or `MeshToonMaterial` (3-band gradient map) + optional inverted-hull black ink outline (`side: THREE.BackSide`).
+  - Use **InstancedMesh** for trees, crowds, traffic cars, umbrellas, and debris so the world feels big and alive without slowing down WebGL.
 
-### 4.1 First 3 Seconds (The Hook)
-- **Visual Hook:** Open *in media res* on the single most arresting image (no logos, no "Hey guys", no slow fade-in).
-- **Verbal Hook:** State a paradox, extreme stakes, or unanswered mystery in **1 short punchy sentence** within `0.0–3.0s`.
-- **Motion on Frame 1:** Camera must already be moving (dolly, pan, or drift) at `t = 0.0s`.
+---
 
-### 4.2 Retention Mechanics (Every 3–6 Seconds)
-- **Pattern Interrupts:** Shift lighting color, camera scale, or environment every ~4–8 seconds (e.g., warm sunset → dark oil close-up → deep blue underwater → vintage sepia reveal).
-- **Open Loops & Curiosity Gaps:** Withhold the answer just long enough—introduce a clue ("something was written on it"), a dilemma ("wait or fire blind"), or a silent countdown ("one second... two... three...").
-- **Re-hook Midpoint (~40%–55%):** Pivot with a sharp contrast word ("But the biggest question still remains...", "Then a noise erupts inside...").
+## 5. Custom Typography & Subtitles (CSS/Canvas Overlay)
+Always render typography in native **`1080×1920`** HTML/CSS over the WebGL canvas so text stays razor-sharp even if WebGL runs at `0.72` scale.
 
-### 4.3 Payoff, Virality & Ending
-- **Psychological Triggers:** High-stakes human emotion (sacrifice, survival, duty), mystery/unsolved questions, visual scale contrast (tiny human vs. massive ship/army), and satisfying visual reveals.
-- **Ending Formula (Choose One):**
-  - *Emotional / Tribute CTA:* Quiet, resonant closing line + share/comment prompt.
-  - *Series Cliffhanger:* Tease an unexplained clue discovered the next morning + "Part X" visual cue.
-  - *Seamless Visual Loop:* End on a wide silhouette or motif echoing Frame 1.
+### Font Stack (Load via Google Fonts / Local `.woff2`)
+- **Primary Display / Subtitles:** **`Archivo Black`** or **`Space Grotesk` (800 ExtraBold)** — bold, geometric, playful, ultra-legible on mobile.
+- **HUD / Timers / Tactical Labels:** **`JetBrains Mono` (700 Bold)** — crisp monospaced numbers, coordinates, and status tags.
 
-### 4.4 Visual-to-Script Sync Rule
-- **Every clause = a visual event.** Never let the camera hold a static scene for more than `3.5s` without at least one of:
-  - A hard cut to a new angle.
+### Subtitle Rules
+- **Chunking:** **2–3 words max** per beat (never long sentences).
+- **Placement:** Centered horizontally, lower-third safe zone (`bottom: 24%`–`28%` from bottom edge, clearing Shorts UI buttons/description).
+- **Styling (Zero AI Glow):**
+  - Text color: Crisp Off-White (`#FFFFFF`).
+  - Active spoken word: **Safety Orange (`#FB923C`)** or **Hazard Yellow (`#FACC15`)** with subtle `scale(1.08)` pop on word start.
+  - Readability outline: Solid **`#0F172A` stroke (`-webkit-text-stroke: 6px #0F172A; paint-order: stroke fill;`)** + crisp hard drop shadow (`4px 4px 0px #0F172A`). Zero blurry neon glow.
+- **No Emojis** in production captions or UI cards.
+
+### Tactical UI / HUD Overlays
+- **Top Safe Zone (`top: 10%`–`16%`):** Short context pills or live counters (e.g., `24:00:00`, `10 MILES`, `MILE 2 / 10`, `$100,000,000`).
+- **Map / Diagram Cuts:** At least once per 15–20 seconds, pull straight overhead (90° top-down) and draw a clean animated SVG/Canvas ring, arrow, or progress path over the 3D world.
+
+---
+
+## 6. Camera, Pacing & Retention Rules
+- **The 0:00–0:03 Hook (Zero Slow Starts):**
+  - Frame 1 starts **mid-action** (fast camera push-in, moving background, hero already visible at `top-half/center`).
+  - Within `1.5s`, cut to a **dramatic scale jump** (e.g., street close-up → soaring aerial pullback showing the whole problem at once).
+- **Cut Rhythm:** Average shot duration **`1.8s–3.2s`**. Never hold a static camera for more than `3.0s`.
+- **Pattern Interrupts Every 3–5 Seconds:** Rotate between:
+  1. Dynamic hero tracking shot (low angle or slight dolly)
+  2. Overhead tactical map / diagram shot
+  3. POV / inside-vehicle / close-up prop shot
+  4. Thermal / scanner / freeze-frame HUD overlay
+- **Audio & Sound Design:**
+  - **Narration:** Edge-TTS at **`~150–165 WPM`** (energetic, curious, punchy—never sleepy documentary pace).
+  - **Music Bed:** Upbeat, playful-tense rhythmic track at `-18 dB` to `-22 dB`.
+  - **Hard Silence Dropouts:** Cut music completely for **`0.8s–1.2s`** right before the main twist or clever solution, then slam back in with a crisp bass hit or relay click.
+  - **Foley SFX:** Subtle whooshes on camera whips, soft pops on UI pills, mechanical ticks on timers.
+
+---
+
+## 7. Universal Pipeline & Automated QA Checklist
+Before finalizing any render, the agent must verify:
+1. **Resolution & Frame Rate:** `1080×1920`, `30 fps`, exact audio/video duration match, loudness `-14 LUFS` (±1 dB).
+2. **Color & Lighting Check:** Extract 6–8 preview frames across Day, Dusk, and HUD beats—confirm bright readability, crisp outlines, zero crushed-black frames, and clear `#EA580C` hero pop.
+3. **Safe-Zone Audit:** Confirm subtitles (`bottom: 24%–28%`), top badges (`top: 10%–16%`), and HUD tables never collide with Shorts icons (right rail) or video title (bottom edge).
+4. **Resumable Chunk Rendering:** Render in `10s` (`300-frame`) chunks (`c00`, `c01`, …) at `WEBGL_SCALE = 0.72` (upscaled smoothly behind native `1080×1920` overlays) so any single-scene tweak re-renders only that chunk.
+ hard cut to a new angle.
   - A character pose/expression shift.
   - A prop reveal, highlight glow, or particle burst.
   - A camera push/pull or environmental lighting shift.
