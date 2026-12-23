@@ -1,113 +1,182 @@
-# STYLE.md — 3D Background + 2D Stickman / Stylized Character Vertical Shorts (9:16)
+# STYLE.md — Procedural 3D Vertical Storytelling Spec (9:16)
 
-> **Purpose:** Machine-actionable visual, animation, camera, lighting, audio, and QA specification for generating vertical **9:16 (`1080×1920`, 30fps)** narrative Shorts in **Three.js + FFmpeg/MoviePy**.  
-> **Reference DNA:** Derived from the 4 attached narrative Shorts (combining stylized low-poly 3D worlds, high-contrast cinematic lighting, flat-shaded/decal character expression, boxed karaoke captions, and high-retention documentary/mythological storytelling).
-
----
-
-## 1. 3D Background Aesthetics (Three.js Specs)
-
-### 1.1 Geometry Style & Complexity
-- **Style:** Clean, stylized low-poly / geometric minimalism. Avoid hyper-detailed photogrammetry, micro-normal maps, or noisy PBR textures. Every prop must read instantly as a silhouette on a 6-inch phone screen.
-- **Scale & Units:** `1 Three.js unit = 1 meter`.
-  - Standard room interior: `6m × 10m × 3.5m` (narrow corridors create stronger vertical framing for 9:16).
-  - Exterior terrain/ocean: `120m × 120m` plane with gentle vertex displacement (`±0.4m` for waves, `±2.5m` for hills).
-- **Bevels & Edges:** Use `ExtrudeGeometry` with `bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2` or `RoundedBoxGeometry` (`radius: 0.03`) for hero props (trains, ship superstructures, life jackets, phones). Distant trees/buildings/crowds use sharp `CylinderGeometry` / `ConeGeometry` / `BoxGeometry` (`8–12` radial segments).
-- **Triangle Budget:** Keep total scene triangles under **45,000 tris** for smooth headless WebGL capture via Playwright / `webapp-testing`.
-
-### 1.2 Lighting Setup
-Never use flat unshaded lighting or neutral white ambient wash. Every shot uses **3-point stylized cinematic lighting** tuned to the scene mood:
-- **Key Light (`THREE.DirectionalLight`):**
-  - Intensity: `2.2 – 3.5`
-  - Elevated at `35°–55°`, offset `30°–45°` horizontally from camera axis for crisp 3D form separation.
-  - Shadows: `castShadow = true`, `THREE.PCFSoftShadowMap`, `shadow.mapSize = 2048×2048`, `shadow.bias = -0.0005`, `shadow.radius = 3.0`.
-- **Fill / Hemisphere Light (`THREE.HemisphereLight`):**
-  - Intensity: `0.45 – 0.85` (never overpower key light).
-  - Provides sky-to-ground bounce tint so shadows stay colorful rather than muddy gray.
-- **Rim / Practical Accent Light (`THREE.PointLight` or `THREE.SpotLight`):**
-  - Intensity: `1.5 – 4.0`, `distance: 8–18`, `decay: 2`.
-  - Used for **color-coded drama**: sonar green inside submarine rooms, red alert on naval bridges, warm flashlight beams underwater, golden aura around divine/mythic objects.
-- **Atmospheric Fog (`THREE.FogExp2`):**
-  - Required in every exterior/underwater/large interior scene to push foreground characters away from the background.
-  - Indoor/Clinical: `density: 0.04`
-  - Twilight/Desert: `density: 0.015 – 0.025`
-  - Underwater/Night Ocean: `density: 0.035 – 0.06`
-- **Emissive & Bloom Accents:**
-  - `UnrealBloomPass` (subtle): `threshold: 0.85`, `strength: 0.35`, `radius: 0.4`.
-  - Apply `emissiveIntensity: 1.8 – 3.5` to headlights, sonar rings, sun discs, golden arrows, phone screens, and flashlight cones (additive `MeshBasicMaterial` cone with `opacity: 0.14–0.22`, `depthWrite: false`).
-
-### 1.3 Materials & Color Palettes (Exact Hex Ranges)
-Use `THREE.MeshStandardMaterial` with `roughness: 0.65–0.92`, `metalness: 0.05–0.20` (matte stylized clay/vinyl look). Reserve `roughness: 0.25–0.45` and `metalness: 0.4–0.7` only for water, glass, and metallic ship/train hulls.
-
-| Mood / Biome | Sky / Fog Top | Horizon / Mid | Ground / Water | Primary Accent | Key Light Hex | Rim / Practical Hex |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Indoor Clinical / Tragedy** | `#3A434A` | `#5C676E` | `#474E52` (sheets `#E2E6E8`) | `#1E2624` (chalkboard) | `#D6E2E8` | `#FFD6A5` (phone/flash) |
-| **Sunset / Twilight Rail & Harbor** | `#2D1B3D` | `#6D435A` → `#D96B27` | `#2B1F1E` (ocean `#1F1820`) | `#FFE4A1` (sun disc) | `#FF9E5E` | `#8E5FA8` (cool sky rim) |
-| **Deep Underwater / Wreck** | `#061B26` | `#1A404D` | `#0C242E` | `#D95B26` (life jacket) | `#7CC6D6` | `#AEE8F0` (torch cone) |
-| **Night Naval / Sonar Tension** | `#040B1A` | `#0B1A36` | `#0A1633` | `#FF3B30` (alert/lever) | `#A8C0FF` | `#2EE59D` (sonar) / `#E63946` (bridge alert) |
-| **Mythological Desert / Epic** | `#5B4B3A` | `#B58F4B` | `#9E7835` → `#C49A45` | `#FFD166` (divine arrows) | `#FFE29A` | `#3B7EB8` (divine blue) / `#B82925` (crimson) |
+> **Target Stack:** Pure Three.js / HTML5 Canvas + `FFmpeg` / `MoviePy`  
+> **Resolution:** `1080 × 1920` (9:16 vertical, 30 fps)  
+> **Compatible Skills:** `threejs-skills`, `shot-director`, `webapp-testing`  
+> **Rule:** Original visual identity only. Never reproduce any reference creator's logo, watermark, font marks, or branding.
 
 ---
 
-## 2. 2D Stickman Character System
+## 1. Visual Aesthetics & Rendering Specs
 
-> **Implementation Strategy:** Whether rendering pure **2D canvas-drawn stickmen on billboarded `THREE.PlaneGeometry`** OR **ultra-minimalist capsule limbs + flat 2D facial decal**, obey these exact proportions and readability rules.
+### 1.1 Visual Style & Geometry Complexity
+- **Style:** Stylized low-poly / primitive-driven 3D cinematic storytelling (diorama feel, never photorealistic).
+- **Geometry Budget:** Clean, readable silhouettes built from Three.js primitives (`SphereGeometry`, `CylinderGeometry`, `CapsuleGeometry`, `BoxGeometry`, `LatheGeometry`, extruded `ShapeGeometry`).
+  - Characters: 12–24 segments per sphere/capsule; sharp readability at mobile distance.
+  - Hero Props (trains, ships, submarines, bows, watches): low-to-mid poly beveled boxes/cylinders with 1–2 focal emissive or metallic accents.
+  - Environments: modular ground planes, low-poly terrain ridges, instanced crowds/trees (`InstancedMesh`) for large scenes.
+- **Composition Rule:** Single clear focal subject per shot. Use generous negative space in the **top 30%** for captions and keep the primary subject/action anchored in the **middle-to-lower 50%**.
 
-### 2.1 Proportions & 3D Billboard Setup
-- **Head-to-Body Ratio:** `1 : 3.2` total height (slightly stylized/chibi-dramatic so faces read clearly in medium/wide 9:16 shots).
-  - Total character height: `1.75m` (head radius `~0.26m` / diameter `~0.52m`).
-  - Limbs: crisp rounded strokes (`strokeWidth: 14px–20px` on a `512×1024` offscreen `HTMLCanvasElement` texture).
-  - Outline Color: `#111317` (near-black, never harsh `#000000` on dark scenes; add a `2px` faint rim glow `#FFFFFF` at `0.18` opacity when standing against dark backgrounds).
-- **Billboard Setup in Three.js:**
-  - Mount each 2D character on a `THREE.PlaneGeometry(1.1, 2.0)` with origin pivoted at the **feet (`y = 0`)**.
-  - Set `mesh.material = new THREE.MeshBasicMaterial({ map: canvasTex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })`.
-  - **Y-Axis Cylindrical Billboarding only:** Update `mesh.rotation.y = Math.atan2(camera.position.x - mesh.position.x, camera.position.z - mesh.position.z)` every frame. Never use full spherical billboarding (causes characters to tilt awkwardly on high/low angle shots).
-  - Grounding Shadow: Always place a soft radial-gradient blob shadow plane (`THREE.CircleGeometry(0.42, 16)`) at `y = 0.01`, `opacity: 0.42`, color `#000000`, so characters never appear floating.
+### 1.2 Lighting, Shadows, Fog & Materials
+- **Lighting Rig (3-point moody minimum):**
+  - `HemisphereLight` at low intensity (`0.25–0.45`) to keep shadows rich, never crushed to pure `#000000` unless intentionally silhouetting.
+  - Strong directional **Key Light** (`1.4–2.5`) angled 35°–55° off-camera for dramatic silhouette and rim contrast.
+  - Colored **Accent / Practical Lights** motivated by the scene (flashlight cones via `SpotLight` + additive volumetric cone mesh, sonar green glow, warm cockpit/lamp bounce, glowing emissive weapons/beacons).
+- **Shadows:** Soft PCF shadows (`PCFSoftShadowMap`, `1024×1024` or `2048×2048` map). Ground contact shadows are mandatory so characters/props never look floating.
+- **Atmosphere & Fog:** `THREE.FogExp2` matched to the horizon/background color (`density: 0.015–0.045`). For underwater or tense interior scenes, add subtle drifting dust/bubble particles (`THREE.Points`) and additive volumetric light shafts.
+- **Materials:**
+  - Default surface: `MeshStandardMaterial` with high roughness (`0.75–0.92`) and low metalness (`0.0–0.1`) for a matte, tactile diorama look.
+  - Metals/water/optics: roughness `0.2–0.45`, metalness `0.6–0.9`.
+  - Water/oil surfaces: animated vertex-wave plane or normal-shifted dark reflective plane catching a crisp vertical sun/moon specular path.
+  - No heavy external texture packs required—prefer procedural canvas textures (stripes, weathering, stenciled text, fabric grain, water ripples).
 
-### 2.2 Facial Expressions (Dynamic Canvas Redraw on Dialogue Beats)
-Keep faces minimal, flat, and instantly legible:
-- **Eyes:** Large rounded ovals with solid black pupils. Allow pupil offset `(±dx, ±dy)` to track the speaker or target prop. Add a tiny `#FFFFFF` specular dot for life.
-- **Eyebrows:** Single thick slanted bars (`strokeWidth: 8px–10px`) — the #1 carrier of emotion:
-  - *Neutral/Listen:* Flat horizontal
-  - *Shock/Fear:* Raised high, slight outward curve, eyes shrunk `20%`
-  - *Grief/Sadness:* Inner corners tilted UP (`/ \`), mouth inverted arc
-  - *Determination/Anger:* Inner corners tilted DOWN (`\ /`), tight flat mouth
-  - *Calm/Smug/Divine:* Half-closed eyelids (horizontal top cut), subtle curved smirk
-- **Mouths:** Swap cleanly between 5 shapes synced to voiceover amplitude/beats: `closed_neutral`, `open_talk_small`, `open_shout_oval`, `wavy_nervous`, `smirk`.
-- **Emotion Icons (2D pop-in sprites):**
-  - *Sweat/Tear drop:* `#A8E1FF` teardrop under eye or beside temple during panic/grief.
-  - *Exclamation / Alert:* `#FF3B30` sharp icon above head (`0.35s` bounce scale).
-  - *Radio/Phone waves:* Concentric `#FFFFFF` arcs pulsing beside ear.
+### 1.3 Original Channel Color Theme ("Obsidian & Ember")
+A sharp, minimalist dark-and-accent brand identity that keeps contrast high without looking neon or cluttered:
 
-### 2.3 Animation & Movement Rules
-- **Idle Breathing / Bob:** Continuous subtle vertical scale/bob: `sin(t * 2.8) * 0.018` on torso/head so no shot ever looks frozen.
-- **Walk / Run Cycle:** Smooth sinusoidal leg/arm swing (`walk: 6 rad/s`, `run: 11 rad/s`) + vertical hip bounce `|sin(phase)| * 0.06`.
-- **Gesture Beats:** On key nouns/verbs in the script, snap arms into a silhouette-breaking pose (hand to ear for phone call, pointing arm, raised fists, reaching down) using **cubic ease-out (`0.18s`)**.
-- **Squash & Stretch:** On sudden stops, jumps, or emotional pops: `scaleX = 1.08, scaleY = 0.92` → rebound to `1.0` over `0.22s`.
-- **Head Turns / Facing:** Flip horizontal texture UV (`scale.x = -1`) or shift facial features `±12%` laterally when a character turns left/right toward another character.
+| Role | Name | Hex | Usage |
+|---|---|---|---|
+| **Primary BG** | Matte Obsidian | `#0E1116` | Deep night skies, dark interiors, fade frames, caption card backs |
+| **Secondary BG** | Slate Charcoal | `#1A2029` | Ground planes, fog horizon blends, architectural shadows |
+| **Ambient Cool** | Abyssal Teal | `#1E3A4C` | Underwater scenes, moonlight bounce, cool rim fills |
+| **Neutral Text** | Crisp Ivory | `#F3F4F6` | Primary captions, bold labels, key highlights |
+| **Muted Text** | Ash Silver | `#9AA4B2` | Inactive caption words, lower-third subtitles |
+| **Primary Accent** | Signal Amber | `#F59E0B` | Active keyword highlight, lower-third bar, warm fire/glow/UI pings |
+| **Secondary Accent** | Rust Ember | `#D9532F` | Danger states, impact flashes, explosions, critical callouts |
+| **Tactical Accent** | Sonar Mint | `#34D399` | Tech/radar/sonar readouts, safe/alive reveals (use sparingly) |
+
+- **Palette Rule:** Every scene should maintain **~70% dark/neutral tones, ~20% mid-tone environmental color, and ~10% accent color** so the eye snaps instantly to the focal point.
+
+---
+
+## 2. Characters, Props & On-Screen Elements
+
+### 2.1 Character Proportions & Rigging
+- **Proportions:** Stylized puppet ratio (~5.5–6 heads tall). Oversized rounded **shoulder joints** (distinct spheres), cylindrical/tapered limbs, clean pill/capsule torso, rounded head (~1.2× realistic scale for facial readability on phones).
+- **Faces:** Minimalist sculpted/textured geometry—no uncanny realism.
+  - Expressive flat eyebrows (rotated/translated by mood).
+  - Oval eyes with dark pupils + tiny white catchlight.
+  - Mouth swapped via simple shape/mesh state (`neutral`, `open_o`, `shout`, `grimace`, `slight_smile`).
+- **Props & Focal Objects:**
+  - Always scale slightly larger (+15%–25%) than real life so they read clearly in a 1080px-wide mobile frame (e.g., flashlight, watch, life jacket, arrow, sonar dial).
+  - Give hero props either a warm/cool rim light or subtle emissive trim.
+
+### 2.2 Motion Style & Timing
+- **Animation Curve:** Smooth eased interpolation (`easeOutCubic` / `easeInOutQuad`) for camera and character gestures—avoid robotic linear keyframes.
+- **Idle Loops:** Characters are **never frozen**. Even during dialogue pauses, apply subtle micro-motion:
+  - Chest breathing scale (`1.00 → 1.02`, ~3.2s cycle).
+  - Slight head tilt/nod and eye blink every `3–5s`.
+  - Gentle boat/ship/water bobbing (`sin(t * 1.2) * 0.08`).
+- **Impact Reactions:** Use brief anticipation (`0.12s`), fast snap (`0.08s`), and damped overshoot/recoil (`0.25s`) for collisions, drops, explosions, or emotional reveals.
+
+### 2.3 Lower-Third & Info Cards (2D Canvas Overlay)
+- **Trigger:** Appear whenever introducing a new location, year, vessel, or named character.
+- **Layout:** Bottom-left aligned (`x: 64px`, `y: 1620px–1740px`), dark matte translucent pill/block (`rgba(14, 17, 22, 0.78)`), subtle backdrop feel.
+- **Signature Mark:** A crisp **4px vertical Signal Amber (`#F59E0B`) accent bar** on the left edge.
+- **Typography:**
+  - Line 1 (Title): Bold Uppercase Sans (`Inter`/`Montserrat` ExtraBold, `38px`, `#F3F4F6`).
+  - Line 2 (Subtitle): Medium Uppercase Sans (`22px`, `#9AA4B2`, wide letter-spacing `+0.08em`).
+- **Animation:** Slide in from left (`+24px → 0`, `0.25s easeOutCubic`), hold `2.5–3.5s`, fade out `0.2s`.
 
 ---
 
 ## 3. Camera Language & Shot Direction
 
-### 3.1 9:16 Vertical Framing & Safe Zones (`1080×1920`)
-- **Top Dead Zone (`0% – 14%`):** Keep free of critical faces/props (YouTube/Reels header UI).
-- **Caption Band (`20% – 36%` from top):** Primary floating subtitle zone on wide/establishing shots; keep sky/wall clean here.
-- **Hero Subject Zone (`36% – 72%` from top):** Character heads, eyes, and focal action always sit cleanly in this middle window.
-- **Bottom Dead Zone (`78% – 100%`):** Reserved for platform UI and optional lower-third callout cards (`x: 6%`, `y: 80%–88%`).
-- **FOV:** Use `42° – 50°` for intimate/medium character shots (avoids fisheye distortion); `55° – 62°` for wide establishing disaster/ocean/battlefield shots.
+### 3.1 Framing & 9:16 Safe Zones (`1080 × 1920`)
+- **Top Safe Zone (`0–220px`):** Keep free of critical faces/text (platform UI margin).
+- **Caption Zone (`320–560px`):** Upper-middle third. Keep sky, walls, or blurred background behind this band for maximum contrast.
+- **Hero Action Zone (`560–1450px`):** Primary subjects, eye-lines, trains/ships, props, and reveals.
+- **Lower UI Safe Zone (`1450–1920px`):** Reserve `1620–1760px` for lower-thirds; keep essential action above `1520px`.
 
-### 3.2 Shot Types & Average Duration
-| Shot Type | Framing / Composition | Avg. Duration | Use Case |
-| :--- | :--- | :--- | :--- |
-| **Wide Establishing** | Full environment + tiny character(s) for scale; strong leading lines (train tracks, corridor, ocean wake). | `2.0 – 3.0s` | Hook opener, new location, army/wreck scale reveal. |
-| **Medium Narrative** | Waist-up or full-body centered character holding hero prop (torch, lever, phone). | `1.8 – 2.6s` | Action beats, walking/searching, exposition. |
-| **Close-Up Reaction** | Head & shoulders filling `55–70%` of width; shallow-looking fog behind. | `1.2 – 2.0s` | Shock, grief, whisper, decision climax. |
-| **Split-Screen (50/50 Horizontal)** | Top frame character A, bottom frame character B separated by a `6px` solid `#111317` divider. | `2.5 – 4.0s` | Phone calls, opposing perspectives, simultaneous tension. |
-| **Graphic Stat / Callout Shot** | Orthographic or high-angle 3D crowd/array + giant centered bold white numeral (`e.g., 93`). | `1.8 – 2.5s` | Shocking statistic, casualty count, countdown. |
+### 3.2 Core Shot Types & Average Duration
+- **Average Shot Duration (ASD):** `2.0 – 3.5 seconds` (faster `1.2–1.8s` during climax/action; slower `4.0–5.0s` for suspense holds).
+- **Shot Rotation (never repeat the same angle back-to-back):**
+  1. **Establishing Wide:** High/low angle showing scale, environment, and atmosphere (e.g., silhouette harbor, vast battlefield, night sea).
+  2. **Slow Push-In (Medium → Close):** `fov` tighten or dolly forward (`z: -0.5 to -1.8 units`) during rising tension.
+  3. **Extreme Close-Up (Prop/Evidence):** Life jacket name, stopped watch hands, glowing arrow tip, trembling hand.
+  4. **Over-the-Shoulder / POV / Cross-Section:** Split air/water view or bridge-to-ocean tension.
+  5. **Reaction Close-Up:** Face lit by practical light (sonar green, orange cabin glow, flashlight bounce).
 
-### 3.3 Camera Moves, Transitions & Screen Shake
-- **Always Moving:** Even static dialogue shots apply a slow **push-in dolly** (`z -= 0.08 m/s` or `fov -= 0.4°/s`) or gentle lateral drift (`x += sin(t * 0.5) * 0.05`).
+### 3.3 Transitions & Impact Triggers
+- **Primary Transition:** Clean hard cut synced to voiceover beat or SFX transient.
+- **Flashback / Time-Jump:** Instant desaturation to monochrome + brief `<<` rewind icon + subtle static/whoosh (`0.5s`).
+- **Underwater/Depth Reveal:** Vertical camera plunge through the water plane with fog color shift (`#0E1116` → `#0B202E`).
+- **Impact Camera Shake:** On collisions, depth charges, or dramatic reveals, apply high-frequency decaying sine jitter (`amplitude: 0.08–0.18`, `duration: 0.35–0.6s`, exponential decay).
+
+---
+
+## 4. Viewer Engagement, Retention & Virality Breakdown
+
+### 4.1 First 3 Seconds (The Hook)
+- **Visual Hook:** Open *in media res* on the single most arresting image (no logos, no "Hey guys", no slow fade-in).
+- **Verbal Hook:** State a paradox, extreme stakes, or unanswered mystery in **1 short punchy sentence** within `0.0–3.0s`.
+- **Motion on Frame 1:** Camera must already be moving (dolly, pan, or drift) at `t = 0.0s`.
+
+### 4.2 Retention Mechanics (Every 3–6 Seconds)
+- **Pattern Interrupts:** Shift lighting color, camera scale, or environment every ~4–8 seconds (e.g., warm sunset → dark oil close-up → deep blue underwater → vintage sepia reveal).
+- **Open Loops & Curiosity Gaps:** Withhold the answer just long enough—introduce a clue ("something was written on it"), a dilemma ("wait or fire blind"), or a silent countdown ("one second... two... three...").
+- **Re-hook Midpoint (~40%–55%):** Pivot with a sharp contrast word ("But the biggest question still remains...", "Then a noise erupts inside...").
+
+### 4.3 Payoff, Virality & Ending
+- **Psychological Triggers:** High-stakes human emotion (sacrifice, survival, duty), mystery/unsolved questions, visual scale contrast (tiny human vs. massive ship/army), and satisfying visual reveals.
+- **Ending Formula (Choose One):**
+  - *Emotional / Tribute CTA:* Quiet, resonant closing line + share/comment prompt.
+  - *Series Cliffhanger:* Tease an unexplained clue discovered the next morning + "Part X" visual cue.
+  - *Seamless Visual Loop:* End on a wide silhouette or motif echoing Frame 1.
+
+### 4.4 Visual-to-Script Sync Rule
+- **Every clause = a visual event.** Never let the camera hold a static scene for more than `3.5s` without at least one of:
+  - A hard cut to a new angle.
+  - A character pose/expression shift.
+  - A prop reveal, highlight glow, or particle burst.
+  - A camera push/pull or environmental lighting shift.
+
+---
+
+## 5. Talking Style, Audio & Captions
+
+### 5.1 Talking Style (Voiceover Direction)
+- **Tone:** Grounded, intimate, cinematic storyteller—calm authority with controlled emotional weight. Never over-hyped or "YouTuber shouty."
+- **Pacing:** ~`135–155 WPM` average. Slow down to `~110 WPM` on reveals, numbers, and punchlines; tighten slightly during action beats.
+- **Sentence Structure:** Short, punchy, visual phrases (5–12 words per sentence). Heavy use of present tense for immediacy.
+- **Pause Discipline:** Insert deliberate **`0.4s–0.8s` micro-pauses** right *before* the twist, name reveal, or timestamp ("...a watch, stopped at [0.5s] 12:15.").
+- **Hook vs. Punchline:** Deliver hooks flat-and-tense (intrigue); deliver punchlines slower, lower-register, and let the SFX/music swell underneath.
+
+### 5.2 Audio Vibe & Mix
+- **Music Mood:** Minimalist cinematic underscore—low ambient drones, subtle pulsing bass for tension, sparse piano/strings for emotional beats. No cluttered lyrics.
+- **Mixing & Ducking:**
+  - Voiceover normalized to **`-14 LUFS`** (crisp, centered, slight warm low-mid boost).
+  - Background music ducked to **`-22 dB to -26 dB`** under speech; swell to **`-14 dB to -16 dB`** during pauses/reveals.
+- **Key SFX Cues (sync tightly to frames):**
+  - Low sub-boom / thud on scene transitions and timestamp cards.
+  - Sonar ping / water rumble / ticking watch / metallic creak / crowd murmur motivated by the exact prop on screen.
+  - Reverse whoosh on flashback/rewind transitions.
+  - Sharp hit/shatter + brief silence drop on explosions or major plot twists.
+
+### 5.3 Caption Styling (Kinetic Word-by-Word)
+- **Position:** Horizontally centered, vertically anchored in the **Upper-Middle Safe Zone (`y: ~380px–470px`)**.
+- **Chunking:** **2–5 words** on screen at a time (never a full paragraph wall).
+- **Font:** Clean geometric sans-serif (`Inter` / `DM Sans` / `Montserrat`), `52–60px` on `1080×1920`.
+- **Color Theme Mapping:**
+  - Inactive words: Ash Silver `#9AA4B2` or semi-transparent Ivory `rgba(243,244,246,0.68)` (`Weight: 500`).
+  - Active/spoken keyword: Crisp Ivory `#F3F4F6` (`Weight: 800`) inside a sleek **Signal Amber (`#F59E0B`) highlight box** OR framed by a sharp `2px` Amber accent outline/pill with dark Obsidian `#0E1116` fill for unmistakable pop.
+- **Readability Backup:** Soft drop shadow (`0px 4px 12px rgba(0, 0, 0, 0.75)`) so captions stay razor-sharp even over bright sunsets or explosions.
+- **Timing:** Pop-in scale `0.94 → 1.00` over `0.08s` (`easeOutQuad`), synced within `±40ms` of the spoken word timestamp.
+
+---
+
+## 6. Self-Check / QA Criteria (`webapp-testing`)
+
+Run this automated visual verification pass on sampled frames (`t = 0.5s, 2.5s, 5s`, and every `3s` after) before final `FFmpeg` / `MoviePy` export:
+
+- [ ] **Aspect Ratio & Resolution:** Canvas exports cleanly at exactly `1080 × 1920` (no stretching, black sidebars, or clipped corners).
+- [ ] **Safe Zone Compliance:** Primary character heads/focal props remain inside `y: 520px–1520px`; captions sit cleanly inside `y: 320px–560px`; no overlapping lower-thirds.
+- [ ] **Contrast & Readability:** Caption text maintains ≥ `4.5:1` luminance contrast against its background frame (shadow/pill visible over bright skies/glows).
+- [ ] **Color-Theme Consistency:** Frame palette aligns with the Obsidian (`#0E1116`) & Signal Amber (`#F59E0B`) aesthetic; no unmotivated neon clutter or pure-black crushed voids without silhouette intent.
+- [ ] **Motion Liveliness:** Consecutive frames `1.0s` apart show measurable pixel/camera/rig delta (no frozen dead frames unless an intentional `≤0.8s` suspense beat).
+- [ ] **Shot Pacing:** No single static camera setup exceeds `4.0s` without a cut, push-in, pose change, or lighting/prop event.
+- [ ] **Audio-Visual Sync:** Lower-thirds, SFX booms, camera shakes, and caption word highlights trigger within `±100ms` of the voiceover cue.
+- [ ] **Zero Reference Branding:** Confirm no external watermarks, logos, or copied channel marks appear anywhere in the scene or overlay.
+** (`z -= 0.08 m/s` or `fov -= 0.4°/s`) or gentle lateral drift (`x += sin(t * 0.5) * 0.05`).
 - **Dramatic Zoom:** Fast ease-in-out dolly toward eyes (`0.4s`) on major plot twists or cliffhangers.
 - **Transitions:** Primarily **hard cuts on audio beats** (`90%` of edits). Use a `0.15s` dip-to-black only on major time jumps or location leaps.
 - **Screen Shake Triggers:** Explosions, train collision, depth charge impact, thunder/divine reveal.
