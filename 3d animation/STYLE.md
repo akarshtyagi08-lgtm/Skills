@@ -1,132 +1,224 @@
-# STYLE.md — LossRun Universal 9:16 Animation Spec (v2.0)
-> **Identity:** Stylized Architectural Daylight-to-Dusk 3D + Bold-Outlined 2D Stickman Rigs + Tactical HUD Overlays
-> **Format:** Vertical `1080×1920` (9:16), `30 fps`, H.264 `.mp4`
-> **Stack:** Three.js (WebGL) + Native `1080×1920` HTML/CSS/Canvas Overlays + Playwright + FFmpeg + Edge-TTS
+# LossRun — Visual, Animation, Audio & Pipeline Style Guide (`STYLE.md`)
+
+> **Target Stack:** Three.js (WebGL scene & camera) · Native 1080×1920 HTML/CSS/Canvas Overlays · Playwright (headless frame capture) · Edge-TTS (narration) · FFmpeg / MoviePy (muxing, audio mastering, chunk stitching)
+> **Format:** Vertical 9:16 · `1080 × 1920 px` · `30 fps` · Target Duration: `58–72 s`
 
 ---
 
-## 1. The 70-20-10 Color Rule (Zero AI-Slop Neon)
-Never default to crushed black voids or oversaturated purple/blue neon. Every frame must strictly balance three color tiers:
+## 1. Visual Aesthetic & Balanced Color Palette (70-20-10 Rule)
 
-- **70% — Dominant Base (Atmosphere & World):** Calm, airy architectural neutrals and procedural sky gradients so the scene never feels cramped or tiring:
-  - Daylight Setup: `#E2E8F0` (cool concrete/walls), `#94A3B8` (slate streets/desks), sky dome `#38BDF8` → `#FDBA74`
-  - Dusk / Escalation: `#1E293B` (matte slate), `#334155` (asphalt/steel), sky dome `#1E1B4B` → `#4C1D95` → `#EA580C`
-- **20% — Secondary Structure (Depth & Variety):** Playful, matte props that give scenes personality without stealing focus from the hero:
-  - `#0D9488` (Teal — robots, desks, vehicles, kiosks)
-  - `#FACC15` (Hazard Yellow — conveyor stripes, signs, paper folders, highlights)
-  - `#22C55E` (Fresh Green — foliage, "OK" badges, status indicators)
-- **10% — Accent (Eye Magnet & Action):** Reserved strictly for the protagonist, critical twists, and active UI:
-  - `#EA580C` (Safety Orange — hero stickman hoodie, active caption word)
-  - `#DC2626` (Signal Crimson — shredder/alert states, 100% limit rings, twist callouts)
+Blend the **hand-inked editorial graphic-novel aesthetic** of the references (weathered Indian interiors, warm parchment tones, watercolor/cel washes, moody volumetric light) with the **LossRun** brand identity (**matte charcoal/slate black** + **Safety Orange `#EA580C`**).
 
-*Ink Outlines:* Solid `#0F172A` (`4px–6px` on 2D rigs; thin inverted-hull outline on key 3D props). No blurry glowing drop-shadows.
+### Strict 70-20-10 Distribution
 
----
+| Layer | Share | Role | Exact Hex Palette |
+| :--- | :---: | :--- | :--- |
+| **Dominant Base** | **70%** | Grounded, airy environments, walls, skies, paper surfaces, floors. Never empty black void or crushed shadows. | Warm Parchment `#F4EFE6` · Weathered Plaster `#D6CEC0` · Aged Sandstone `#C8A882` · Dusty Slate Sky `#64748B` · Dusk Ochre `#D99B52` · Night Window Navy `#1E293B` |
+| **Secondary Structure** | **20%** | Architecture, wood desks, industrial pipes, foliage, shutters, supporting garments. Provides depth and visual variety across scenes. | Deep Teal Wall `#2F6F6D` · Muted Sage Shutter `#5B7A67` · Terracotta Floor `#9A4A35` · Mahogany Desk `#5A3928` · Brushed Steel `#475569` · Khaki/File Stack `#BFA888` |
+| **Brand Accent** | **10%** | Reserved strictly for hero focal points, ink outlines, key stamps, active caption words, and LossRun HUD callouts. | **LossRun Safety Orange `#EA580C`** (hover/glow-free bright `#F97316` only on stamp fills) · **Matte Ink Black `#0F172A`** · **Slate Charcoal `#1E293B`** · **Alert Crimson `#B91C1C`** (sparingly for archival rubber stamps) |
 
-## 2. Dynamic Scene Switching & Pacing Rule
-- **Target Rhythm:** Shift visual state roughly every **2.0–3.0 seconds** — driven by **context**, not a robotic stopwatch:
-  - **Fast beats (1.5s–2.2s):** Hooks, escalation, spawning clones, lists, alarms.
-  - **Story beats (2.5s–3.5s):** Explaining a mechanism (conveyor belt, reading stack) so the viewer actually absorbs it.
-  - **Twists (0.8s–1.2s freeze/dropout):** Cut music to dead silence, hold tension, then slam the visual reveal.
-- **Pattern Interrupt Rotation:** Never repeat the same camera angle twice in a row. Alternate between:
-  1. Street/desk-level hero shot (slight dolly/push-in)
-  2. 90° overhead tactical map / cutaway diagram
-  3. Close-up prop / reaction shot (squash-and-stretch)
-  4. High-contrast Scanner / HUD overlay (`#3B0764` violet or `#0F172A` slate + `#FDE047`/`#FB923C` data graphics)
+### Material & Mood Presets (Per Beat)
+- **Day / Investigative:** `#F4EFE6` sky haze, `#2F6F6D` walls, `#D6CEC0` plaster, high legibility.
+- **Golden Hour / Tension:** `#D99B52` amber backlight through windows, `#5A3928` deep wood foregrounds.
+- **Night / Climax / Tragedy:** `#0F172A`–`#1E293B` ambient base lifted with `#64748B` moonlight shafts and `#EA580C` single practical lamp accent.
 
 ---
 
-## 3. Background & Environment Density
-- **3 Depth Planes Always:**
-  1. **Foreground (0–6m):** Hero, desk/road/prop, contact shadow blob (`MeshBasicMaterial` oval at `y=0.01` — faster and cleaner than heavy PCF shadows).
-  2. **Midground (6–30m):** Modular office blocks, racks, trees, floating message cards, or repeating architecture with `InstancedMesh`. Leave **35–45% open breathing room** above the hero for sky and captions.
-  3. **Background (30m+):** Stylized skyline silhouette + vivid gradient sky dome + gentle drifting clouds/particles.
-- **Textures:** Subtle matte procedural `CanvasTexture` grids/asphalt/tile (`roughness: 0.85–0.95`). Zero blank raw planes, zero glossy plastic reflections.
+## 2. Environment & Background Density
+
+Every frame uses **3-plane depth layering** so scenes feel lived-in without cluttering the focal subject.
+
+### Z-Layer Architecture (Three.js / CSS Perspective)
+1. **Background (`z = -12` to `-6`):**
+   - Atmospheric gradient sky/clouds, distant silhouettes (smokestacks, city skyline, starry window view, courtroom clock, shelving).
+   - Slight atmospheric fog/desaturation (`opacity: 0.85`, soft contrast) so foreground silhouettes pop.
+   - Procedural texture: subtle **3–5% SVG/Canvas paper-grain overlay** (`mix-blend-mode: multiply`).
+2. **Midground (`z = -4` to `0`):**
+   - Primary narrative stage: desks, file stacks tied with ribbon, green banker's lamps, iron gates, hospital beds, newspaper printing presses, courtroom benches.
+   - **Rule of Props:** Minimum `3` storytelling props per interior scene (e.g., lamp + stacked folders + tea cup; clock + bookshelf + framed blueprint). Keep center `40%` width unobstructed for the hero/document.
+3. **Foreground (`z = +2` to `+4`):**
+   - Framing elements partially cropped at edges (blurred steel pipe, doorframe, silhouettes of bystanders, hanging fan blades, microphones).
+   - Apply subtle depth-of-field blur (`filter: blur(4px–8px)` on CSS foreground layers) for cinematic parallax during camera push-ins.
+
+### Rendering, Materials & Fast Shadows
+- **Shading:** `MeshToonMaterial` (3-band stepped gradient map) or flat canvas-textured sprites—never glossy PBR. Set `roughness: 1.0`, `metalness: 0.0` where standard materials are used.
+- **Lighting:**
+  - `AmbientLight` (`#F4EFE6`, intensity `0.75`) for airy base.
+  - `DirectionalLight` (`#FFF4E0`, intensity `0.9`, angled `45°` top-left) for consistent editorial rim/key lighting.
+  - Optional practical `PointLight` (`#EA580C` or `#F59E0B`, intensity `0.6`, distance `8`) for desk lamps/incubators.
+- **Shadows (Performance-First):**
+  - Disable expensive real-time `PCFSoftShadowMap`.
+  - Use **fake contact shadow blobs**: flat oval `<canvas>` / `PlaneGeometry` under every character and prop (`rgba(15, 23, 42, 0.32)` radial gradient, slightly squashed on the ground plane).
+- **AtmosphericFX:**
+  - Floating dust motes (`20–35` slow-drifting `#F4EFE6` circles, `opacity: 0.15–0.40`).
+  - Volumetric god-ray cones (angled semi-transparent CSS gradients from windows, `opacity: 0.08–0.14`).
 
 ---
 
-## 4. Characters & 2D Billboarded Rigs
-- Crisp 2D minimalist/stickman rigs on camera-facing planes with bold `#0F172A` outlines.
-- **Protagonist:** Always `#EA580C` hoodie so the eye locks on in every wide or overhead shot.
-- **Animation:** Snappy 2-frame pose swaps (`idle`, `wave`, `shocked`, `read_fast`, `thumbs_up`, `poof`) with quick squash-and-stretch (`scaleY: 0.88 → 1.12 → 1.0`).
+## 3. Characters, Props & Animation Rules
+
+### Rig & Visual Style
+- **Construction:** **2D billboarded layered rigs** (or flat SVG/Canvas cards facing the Three.js camera) with crisp dark ink outlines:
+  - Primary outline: **`#0F172A`**, `3px–4px` stroke on hero characters/props (`2px` on midground, `1px` on background).
+  - Internal detail lines: `#1E293B`, `1.5px–2px` stroke (folds, collars, glasses, moustaches).
+- **Proportions (Two Approved Presets):**
+  - *Editorial Semi-Real:* 6.5–7 head-heights, grounded posture, expressive brows/hands (for serious investigative/historical stories).
+  - *Stylized Mascot (optional lighter episodes):* Large rounded head, minimal dot/circle eyes, chunky limbs (consistent stroke weight).
+- **Never** mix both presets inside the same video.
+
+### Animation & Micro-Motion Rules
+- **Pose Swaps over Complex Skeletal Animation:** Swap discrete inked pose frames (neutral, pointing, holding document, bowed head, walking 2–4 frame cycle) synced to audio beats.
+- **Squash & Stretch:**
+  - Rubber stamps / documents landing: scale `1.35 → 0.92 → 1.00` over `0.18 s` (`cubic-bezier(0.22, 1, 0.36, 1)`) + `±4px` screen shake for `0.12 s`.
+  - Character pop-in: subtle Y-translate bounce (`+18px → -4px → 0px`, `0.25 s`).
+- **Idle / Living Motion (Prevent Frozen Frames):**
+  - Continuous gentle breathing: `scaleY(1.00 → 1.015)` sine loop (`3.2 s` period).
+  - Blink cycle every `3.5–5.5 s` (`0.12 s` closed frame).
+  - Camera micro-drift: slow Ken Burns zoom (`1.00 → 1.05`) or horizontal pan (`±2%`) on every static hold.
 
 ---
 
-## 5. Custom Typography & Subtitles (Native 1080×1920 Overlay)
-- **Primary Subtitle Font:** `Archivo Black` (fallback: `Space Grotesk` 800 ExtraBold).
-- **HUD / Counters Font:** `JetBrains Mono` 700 Bold.
-- **Chunking:** 2–3 words max per beat.
-- **Safe Zone:** Centered horizontally at `bottom: 24%–28%` (clears Shorts UI). Top status pills at `top: 10%–16%`.
-- **Styling:** Crisp `#FFFFFF` text, active spoken word in `#FB923C` or `#FACC15` with `scale(1.08)` pop, solid `-webkit-text-stroke: 6px #0F172A; paint-order: stroke fill;`, hard shadow `4px 4px 0px #0F172A`. Zero neon glow, zero emojis.
+## 4. 1080×1920 Camera Direction & Pacing
+
+### Safe Zones (`1080 × 1920 px`)
+- **Top HUD Zone:** `top: 6% – 14%` (`115px – 269px`) — date pills, timeline badges, topic tags.
+- **Hero Visual Safe Zone:** `top: 16% – 66%` (`307px – 1267px`), horizontal margin `8%` (`86px` left/right).
+- **Caption Safe Zone:** `bottom: 24% – 28%` (`461px – 538px` from bottom edge) — avoids YouTube Shorts/Reels UI buttons & description bar.
+- **Dead Zone (Keep Clear):** Bottom `0% – 18%` (`0px – 346px`) and right edge `88% – 100%` (from `bottom: 18%–55%`).
+
+### Shot Vocabulary & Scene Rhythm
+- **Average Shot Length (ASL):** `2.2 s – 3.2 s` (hard-cut or whip-pan on narrative pivots; never exceed `4.0 s` on an unchanged angle).
+- **Context-Driven Shot Rotation (Avoid Repeats):**
+  1. **Establishing Wide:** Full environment + tiny hero or landmark (`z = +8`).
+  2. **Medium Two-Shot / Hero:** Waist-up character + key prop/document (`z = +4.5`).
+  3. **Macro / Insert:** Newspaper headline, stamped order, legal book, blueprint, scale of justice (fills `70%` frame width).
+  4. **Low-Angle Loom:** Looking slightly up at institutional authority (courtroom, police desk, smokestacks).
+  5. **End Card / Case Notes:** Minimal parchment card (`#F4EFE6`) summarizing 3–4 crisp takeaways for `2.5–3.5 s`.
+
+### Retention Architecture
+- **0:00 – 0:03 Hook:** Open immediately on action/conflict + bold visual focal object (headline, giant prop, silhouette behind bars) **on frame 1**. Zero intro logos, zero fade-in from black.
+- **Pattern Interrupts (Every `6–9 s`):** Switch lighting mood, slam a distressed rubber stamp (`NO DANGER`, `ARRESTED`, `REFUSED`), jump to a top-down document insert, or trigger a quick `1.0 → 1.18` zoom-snap.
+- **Seamless Loop:** End narration on an open-echo phrase or match the final frame's dominant color/camera vector to frame `0:00` so auto-replay feels intentional.
 
 ---
 
-## 6. Audio & Sound Design
-- **Narration:** Edge-TTS at `~155–165 WPM` (curious, brisk, punchy).
-- **Music Bed:** Upbeat playful-tense loop at `-18 dB` to `-22 dB`.
-- **Hard Silence Dropout:** Cut music completely for `1.0s–1.2s` right before the twist, then slam back in with a crisp bass hit/relay click.
-- **Foley:** Subtle whooshes on camera whips, pops on UI pills, mechanical clicks on paper shredders/timers.
+## 5. Custom Typography, Subtitles & HUD Overlays
 
----
+Zero neon glow. Zero "AI-slop" drop-shadow halos. High-contrast print-inspired legibility.
 
-## 7. Pipeline & QA
-- Render in resumable `10s` (`300-frame`) chunks at `WEBGL_SCALE = 0.72` upscaled smoothly behind native `1080×1920` overlays.
-- Verify: `1080×1920`, `30 fps`, `-14 LUFS` (±1 dB), exact audio/video sync, zero black/empty frames, and clean safe-zone placement across 6+ extracted preview frames.
- music ducked to **`-22 dB to -26 dB`** under speech; swell to **`-14 dB to -16 dB`** during pauses/reveals.
-- **Key SFX Cues (sync tightly to frames):**
-  - Low sub-boom / thud on scene transitions and timestamp cards.
-  - Sonar ping / water rumble / ticking watch / metallic creak / crowd murmur motivated by the exact prop on screen.
-  - Reverse whoosh on flashback/rewind transitions.
-  - Sharp hit/shatter + brief silence drop on explosions or major plot twists.
+### Font Stack (Google Fonts)
+- **Captions & Headlines:** `'Archivo Black', sans-serif` (fallback: `'Space Grotesk'`, weight `800`).
+- **HUD Pills & Dates:** `'Space Grotesk', sans-serif` (weight `700`, tight tracking `-0.01em`).
+- **Timestamps, Stats, Data Tags:** `'JetBrains Mono', monospace` (weight `700`).
 
-### 5.3 Caption Styling (Kinetic Word-by-Word)
-- **Position:** Horizontally centered, vertically anchored in the **Upper-Middle Safe Zone (`y: ~380px–470px`)**.
-- **Chunking:** **2–5 words** on screen at a time (never a full paragraph wall).
-- **Font:** Clean geometric sans-serif (`Inter` / `DM Sans` / `Montserrat`), `52–60px` on `1080×1920`.
-- **Color Theme Mapping:**
-  - Inactive words: Ash Silver `#9AA4B2` or semi-transparent Ivory `rgba(243,244,246,0.68)` (`Weight: 500`).
-  - Active/spoken keyword: Crisp Ivory `#F3F4F6` (`Weight: 800`) inside a sleek **Signal Amber (`#F59E0B`) highlight box** OR framed by a sharp `2px` Amber accent outline/pill with dark Obsidian `#0E1116` fill for unmistakable pop.
-- **Readability Backup:** Soft drop shadow (`0px 4px 12px rgba(0, 0, 0, 0.75)`) so captions stay razor-sharp even over bright sunsets or explosions.
-- **Timing:** Pop-in scale `0.94 → 1.00` over `0.08s` (`easeOutQuad`), synced within `±40ms` of the spoken word timestamp.
+### Exact CSS Rules
 
----
+```css
+/* Dynamic Lower-Third Subtitles (2–3 words max per chunk) */
+.caption-box {
+  position: absolute;
+  bottom: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84%;
+  text-align: center;
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 62px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #F8FAFC;
+  -webkit-text-stroke: 8px #0F172A;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #0F172A; /* hard ink drop, no blur */
+  z-index: 40;
+}
 
-## 6. Self-Check / QA Criteria (`webapp-testing`)
+.caption-word--active {
+  color: #EA580C; /* LossRun Safety Orange */
+  transform: scale(1.06);
+  display: inline-block;
+}
 
-Run this automated visual verification pass on sampled frames (`t = 0.5s, 2.5s, 5s`, and every `3s` after) before final `FFmpeg` / `MoviePy` export:
+/* Top-Zone HUD Date / Timeline Pill */
+.hud-pill {
+  position: absolute;
+  top: 8.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  background: #F4EFE6;
+  color: #0F172A;
+  border: 3px solid #0F172A;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #0F172A;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 700;
+  text-transform: uppercase;
+  z-index: 50;
+}
 
-- [ ] **Aspect Ratio & Resolution:** Canvas exports cleanly at exactly `1080 × 1920` (no stretching, black sidebars, or clipped corners).
-- [ ] **Safe Zone Compliance:** Primary character heads/focal props remain inside `y: 520px–1520px`; captions sit cleanly inside `y: 320px–560px`; no overlapping lower-thirds.
-- [ ] **Contrast & Readability:** Caption text maintains ≥ `4.5:1` luminance contrast against its background frame (shadow/pill visible over bright skies/glows).
-- [ ] **Color-Theme Consistency:** Frame palette aligns with the Obsidian (`#0E1116`) & Signal Amber (`#F59E0B`) aesthetic; no unmotivated neon clutter or pure-black crushed voids without silhouette intent.
-- [ ] **Motion Liveliness:** Consecutive frames `1.0s` apart show measurable pixel/camera/rig delta (no frozen dead frames unless an intentional `≤0.8s` suspense beat).
-- [ ] **Shot Pacing:** No single static camera setup exceeds `4.0s` without a cut, push-in, pose change, or lighting/prop event.
-- [ ] **Audio-Visual Sync:** Lower-thirds, SFX booms, camera shakes, and caption word highlights trigger within `±100ms` of the voiceover cue.
-- [ ] **Zero Reference Branding:** Confirm no external watermarks, logos, or copied channel marks appear anywhere in the scene or overlay.
-** (`z -= 0.08 m/s` or `fov -= 0.4°/s`) or gentle lateral drift (`x += sin(t * 0.5) * 0.05`).
-- **Dramatic Zoom:** Fast ease-in-out dolly toward eyes (`0.4s`) on major plot twists or cliffhangers.
-- **Transitions:** Primarily **hard cuts on audio beats** (`90%` of edits). Use a `0.15s` dip-to-black only on major time jumps or location leaps.
-- **Screen Shake Triggers:** Explosions, train collision, depth charge impact, thunder/divine reveal.
-  - Formula: `camera.position += random(-1, 1) * intensity * exp(-elapsed * 8.0)` (`intensity: 0.12–0.28`, duration `0.35–0.6s`).
+.hud-pill--dark {
+  background: #1E293B;
+  color: #F4EFE6;
+  border-color: #EA580C;
+}
 
----
+/* Diegetic Rubber Stamp Overlay */
+.stamp {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 56px;
+  color: #B91C1C;
+  border: 6px solid #B91C1C;
+  padding: 8px 24px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(244, 239, 230, 0.78);
+  transform: rotate(-7deg);
+  mix-blend-mode: multiply;
+}
 
-## 4. Storytelling, Pacing & Captions
-
-### 4.1 Hook Structure & Narrative Arc
-- **0.0s – 3.0s (The Visual + Verbal Hook):** Drop directly into peak tension or paradox on **Frame 1**. Never start with a slow fade-in or logo.
-  - *Pattern:* `[Stark visual paradox/stakes]` → `"Wait until you hear what happened..."`
-  - *Examples from refs:* Body-lined school hallway with torch; pitch-black ocean with sonar ping; warrior who could end the war in 1 second refusing to shoot.
-- **Cut Rhythm:** Average **1.8 – 2.8 seconds per shot** during narration; accelerate to **1.0 – 1.6s** at the climax.
-- **Ending (Final 3–5s):** Deliver a crisp emotional/philosophical punchline followed by a short 1-line CTA (`"Send this to your dad"`, `"Part 3"`, `"Comment..."`).
-
-### 4.2 Caption Styling (Exact Spec for FFmpeg/MoviePy Overlay)
-- **Font:** Clean geometric sans-serif (`Inter` / `Montserrat` / `Roboto`), **Medium (`500`)** for inactive words, **ExtraBold (`800`)** for the active word.
-- **Size:** `58px – 68px` on a `1080×1920` canvas.
-- **Colors & Highlight:**
-  - Inactive words: `#E5E7EB` (`80%` opacity) with subtle drop shadow (`0px 2px 6px rgba(0,0,0,0.85)`).
-  - **Active (currently spoken) word:** Pure `#FFFFFF` (`100%` opacity) inside a thin crisp highlight box (`border: 2px solid rgba(255,255,255,0.85)`, `background: rgba(17,19,23,0.45)`, `padding: 4px 8px`).
-- **Layout:** Centered horizontally, **max 3–5 words visible at once** (1 single line preferred, 2 short lines max).
+Subtitle Chunking Rules
+ * Max words on screen: 2–3 words per chunk (strictly ≤ 18 characters whenever possible).
+ * Highlight: Color only the currently spoken word in #EA580C. Keep surrounding words crisp #F8FAFC.
+ * Timing: Sync word boundaries directly from Edge-TTS WordBoundary events (±30 ms).
+6. Audio, Voice & Retention Mechanics
+Narration (Edge-TTS)
+ * Pace: 175 – 195 WPM (assertive, journalistic, zero dead air between sentences; trim inter-sentence pauses to 120–180 ms).
+ * Tone: Calm, factual, deadpan irony (let the facts deliver the punch).
+ * Processing: High-pass filter at 80 Hz, gentle compression (3:1, -18 dB threshold), target dialogue peak -3 dB.
+Music Bed & Silence Dropouts
+ * Bed Level: -22 dBFS to -20 dBFS under narration (ducked automatically via sidechain or FFmpeg volume keyframe).
+ * Instrumentation: Sparse, tense documentary pulse (low strings, soft ticking clock/percussion, warm ambient pad—no upbeat corporate stock music).
+ * Hard Silence Dropouts: Cut music bed completely to -∞ dB for 0.6 s – 1.2 s immediately before the major twist, verdict, or tragic reveal, then slam back in with a low sub-boom (60 Hz).
+Foley & SFX Trigger Map
+| Visual Event | SFX | Relative Level |
+|---|---|---|
+| Rubber stamp slam | Heavy ink-pad thud + paper slap | -8 dB |
+| Scene cut / whip-pan | Soft air whoosh | -14 dB |
+| Date/HUD pill appear | Crisp mechanical tick / typewriter clack | -16 dB |
+| Newspaper / folder drop | Dry paper rustle / slap | -12 dB |
+| Climax / twist reveal | Low sub-bass hit + short silence tail | -6 dB |
+Mastering Target
+ * Final stitched mix normalized via FFmpeg loudnorm: -14 LUFS integrated, -1.0 dBTP true peak.
+7. Pipeline & Automated QA Checklist
+Render Architecture (Resumable Chunking)
+ * Canvas Resolution: 1080 × 1920 px output.
+ * WebGL Performance Scale: WEBGL_SCALE = 0.72 (render Three.js WebGL canvas at 778 × 1382, upscale cleanly behind crisp native 1080 × 1920 HTML/CSS/SVG overlays so ink outlines, HUD pills, and captions stay razor-sharp).
+ * Chunking: Render in resumable 10 s (300-frame) chunks (chunk_00.mp4, chunk_01.mp4, ...). Skip any chunk file that already exists and passes frame-count check.
+ * Encoding:
+   * H.264 (libx264), yuv420p, 30 fps, -crf 18, -preset fast, +faststart.
+   * Audio: AAC, 48 kHz, 192 kbps stereo.
+Automated QA Verification Gate (Run Before Final Concat)
+ * [ ] Color Balance Check: Sample 5 key frames; confirm #EA580C occupies ≤ 12% pixel area and matte black #0F172A does not crush >35% of non-night frames.
+ * [ ] Safe-Zone Overlay Audit: Export debug preview with translucent red dead-zones (bottom: 0–18%, right: 88–100%) and verify zero captions or HUD pills overlap.
+ * [ ] Subtitle Chunk Audit: Verify max_words_per_chunk <= 3, active word highlight matches #EA580C, and zero orphaned punctuation.
+ * [ ] Frame-Count & Sync Audit: Confirm every chunk has exactly 300 frames (final chunk matches remaining audio duration ±1 frame).
+ * [ ] Audio Loudness Audit: Confirm ffmpeg -af ebur128 reports -14.0 ± 0.5 LUFS and true peak <= -1.0 dBTP.
+ * [ ] Preview Sheet: Generate a 3×3 contact sheet of key beats (00:00, 00:03, 25%, 50%, 75%, twist beat, end card) and visually verify ink outlines, lighting readability, and zero overlapping text before publishing.
 - **Vertical Position:** `y = 24% – 34%` from top (floats cleanly above heads and below top UI). Shift to `y = 48%` only during horizontal split-screens.
 - **Lower-Third Context Cards:** Uppercase geometric sans-serif (`28px` bold `#FFFFFF` title, `18px` `#CBD5E1` subtitle), left-aligned at `x = 6%, y = 80%`, with a subtle dark gradient backing.
 
