@@ -1,6 +1,9 @@
 name: Fetch Reference Videos
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/fetch-refs.yml"
 
 permissions:
   contents: write
