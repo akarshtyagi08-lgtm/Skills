@@ -1,117 +1,62 @@
-# STYLE.md — Stylized 3D Traffic & Physics Simulation Shorts (Antigravity Production Spec)
-
-> **Target Stack:** Three.js (WebGL2) + HTML/CSS/Canvas Overlay + Edge-TTS + Playwright (headless Chromium frame capture) + FFmpeg (assembly & loudness normalization)  
-> **Reference Corpus:** `video_1.mp4` (67.73s — Dynamic Toll Economics), `video_2.mp4` (46.40s — Brake Failure Survival), `video_3.mp4` (64.80s — Green Wave Traffic Math)  
-> **Format:** Vertical `9:16` (`1080x1920`, `30 fps`, H.264 `yuv420p`)
-
----
-
-## 1. Script & Narrative Structure
-
-### Timing & Pacing Metrics
-| Metric | Reference 1 (`video_1`) | Reference 2 (`video_2`) | Reference 3 (`video_3`) | Target Range |
-| :--- | :--- | :--- | :--- | :--- |
-| **Total Duration** | `67.73s` | `46.40s` | `64.80s` | `45s – 68s` |
-| **Total Word Count** | `~190 words` | `~135 words` | `~185 words` | `130 – 200 words` |
-| **Speech Rate** | `~2.80 wps` | `~2.91 wps` | `~2.85 wps` | **`2.7 – 3.0 wps` (162–180 WPM)** |
-| **Hook Window** | `0.0s – 4.5s` | `0.0s – 4.0s` | `0.0s – 4.8s` | **`3.0s – 5.0s`** |
-| **Avg. Visual Beat** | `4.5s` | `3.8s` | `4.2s` | **`3.5s – 5.0s`** |
-
-### Exact 5-Beat Story Formula
-1. **Beat 1 — Paradox / Immediate Crisis Hook (`0.0s – 4.5s`)**
-   - **Spoken:** Drop directly into a concrete contradiction or split-second dilemma using **second-person ("you")** or hard numbers. Zero intro fluff.
-     - *Example Pattern A (Paradox):* "This highway is free, but some mornings, people have paid more than $40 to drive it."
-     - *Example Pattern B (Crisis):* "You have no brakes. Left, you hit a family. Straight, you hit a gas truck, right, it's a construction zone."
-     - *Example Pattern C (Math Puzzle):* "If you're doing 43 and this guy's doing 27, how does he keep passing you?"
-   - **Visual:** Hero car already in motion behind-the-bumper (`chase` cam) with **glowing asphalt lane ribbons** and immediate hazard/signage framing in the upper third.
-2. **Beat 2 — Rule Setup / Escalation (`4.5s – 20.0s`)**
-   - Present the system constraint or escalating chain reaction ("So the state says...", "So you jump... You clear the gap, but...", "You beat him to another red light...").
-   - Introduce **1 primary twist** around `15s – 22s` (e.g., cameras installed at night, beam drops on interstate, blue car cruises past effortlessly).
-3. **Beat 3 — Mechanism / Data Reveal (`20.0s – 40.0s`)**
-   - **Visual Shift:** Cut to a **high-angle or pure top-down orthographic view** (`90°` pitch) to expose the hidden system (2.5-hour vs. 4-hour window, 144 m block spacing, 12 s offset, glowing green timing strip).
-   - Overlay crisp **numeric callouts** (`144 m`, `12 s`, `2.5 HOURS`, `$39.50 → $47.25`).
-4. **Beat 4 — Climax / Proof (`40.0s – 58.0s`)**
-   - Return to low chase or side-tracking cam to prove the rule in real time (final crosswalk pass, sparks lighting fuel → exit → downshift to stop).
-5. **Beat 5 — Punchline & Seamless Loop Ending (`Last 3s – 5s`)**
-   - **Two Valid Endings:**
-     - *Mid-Sentence Loop (Preferred for Shorts retention):* Stop on an open conjunction/setup that completes into `0.0s` (e.g., `"And if you just wait until 9:30,"` → loops to opening `"FREE"` frame; `"So, left, straight,"` → loops to `"You have no brakes."`).
-     - *Irony Punchline:* One crisp closing aphorism (`"And all that horsepower got you was a better spot to wait."`).
-
----
-
-## 2. Characters & Animation Rig
-
-### Technical Asset Style
-- **Architecture:** Low-to-mid-poly **3D vehicles & props** rendered in Three.js (`MeshPhysicalMaterial` / `MeshStandardMaterial`) with crisp panel-line bevels, tinted glossy glass, and subtle emissive taillights/headlights. **No 2D cutout sprites** except floating world-space typography/UI badges.
-- **License Plate Easter Egg / Identifier:** Consistent rear plate frame texture (reference videos use `xWWHx` white plate; replace with `@LossRun` or custom episode ID for branding).
-
-### Proportions & Visual Signatures
-- **Hero Vehicles:**
-  - Sleek low-slung proportions (`width: 1.9–2.1m`, `length: 4.3–4.6m`, `height: 1.2–1.35m`), oversized rear tires, pronounced rear diffuser or convertible soft-top silhouette for instant rear-angle readability.
-  - Saturated hero paint (Bright Orange `#EA580C`, Crimson Red `#E11D48`, Cobalt Blue `#2563EB`) contrasting sharply against neutral grey/silver/black NPC traffic.
-- **NPC Traffic & Secondary Props:**
-  - Boxy sedans, white cargo vans, tanker trucks, yellow cranes with articulated booms, orange-and-white safety barrels, overhead steel truss gantries, red Metro trains, docked marina yachts, Ferris wheel.
-
-### Animation Cadence & Motion Rules
-- **Framerate:** Fluid **`30 fps`** continuous WebGL render (`dt = 1/30` fixed timestep for deterministic Playwright capture).
-- **Vehicle Motion:**
-  - Smooth acceleration/deceleration using `easeInOutCubic` for lane changes and `easeOutQuad` for braking stops.
-  - **Suspension Physics:** Subtle chassis pitch on hard braking (`-2.5°` nose dive), roll on lane shifts (`±3.0°`), and wheel rotation matched strictly to linear velocity (`ω = v / r`).
-- **Procedural Idle & Secondary Motion:**
-  - Traffic light pulsing glow, animated LED dot-matrix gantry transitions, scrolling **asphalt chevron ribbons** (UV offset animation at `1.2–2.0 u/sec`), particle emitters for sparks (`#FDE047` → `#EA580C`), fuel fire trail, and dust plumes on heavy impacts.
-
----
-
-## 3. Environment, Lighting & Color Palette
-
-### 3D World Materials & Atmosphere
-- **Road Surface (Signature Look):** Dark wet-look asphalt with **high specular reflectivity** (`roughness: 0.18–0.32`, `metalness: 0.15`, subtle procedural bump noise) reflecting sky, taillights, overhead gantries, and neon lane overlays.
-- **World Density:** Structured urban corridors framed by vertical sidewalls to fill `9:16` edges:
-  - *Highway Preset:* Parallel Metro rail track (left), acoustic concrete sound barrier wall (right), mid/high-rise city skyline horizon, lush green trees along shoulders.
-  - *Coastal Preset:* Glass high-rise condos + palm trees (left), wooden boardwalk + striped orange/white umbrellas + blue marina with yachts + Ferris wheel (right).
-- **Skybox & Weather:** Partly cloudy crisp daylight skybox with large volumetric-style cumulus clouds (`#FFFFFF` / `#D1D5DB`) and subtle blue horizon haze (`THREE.FogExp2`, density `0.0025`). Support a single **dramatic night/dusk transition** (`#0F172A` sky + warm sodium streetlights) strictly for construction/reveal beats.
-
-### Exact Hex Color Palette
-| Role | Hex Code | Usage |
-| :--- | :--- | :--- |
-| **Primary Hero Orange** | `#EA580C` | Hero car paint (Safety Orange), brand accents, active arrows |
-| **Primary Danger Red** | `#EF4444` | Danger lane ribbons, red car aura, brake/hazard indicators, LED toll surge (`$47.25`) |
-| **Primary Safe/Green** | `#10B981` | Carpool/optimal speed lane ribbons, "green strip" timing wave, `FREE` gantry text |
-| **Secondary Blue** | `#2563EB` | Rival/comparison hero car, blue speed ribbon |
-| **Caption Active Highlight** | `#FACC15` | Active spoken word in subtitles + floating world-space yellow callouts (`2.5 HOURS`, `JUMP`) |
-| **Wet Asphalt Base** | `#1F2937` | Road plane albedo |
-| **Lane Marking White** | `#F8FAFC` | Crisp dashed/solid lines & zebra crosswalks |
-| **Sky Horizon Blue** | `#93C5FD` | Daylight sky gradient & ambient fill |
-| **Night Reveal Sky** | `#0F172A` | Flashback / construction beat sky override |
-| **HUD Badge Dark BG** | `#111827` | Semi-transparent pill badges (`144 m`, `12 s`) & LED gantry backing |
-
-### Lighting & Shadows
-- **Three-Point Outdoor Setup:** Warm directional sun (`#FFF7ED`, intensity `2.2`) at `35°–45°` elevation creating crisp angled shadows across asphalt; cool sky hemisphere light (`#93C5FD` / `#334155`, intensity `0.9`); subtle rim highlight from specular reflections off the wet road.
-- **Grounded Contact Shadows:** `PCFSoftShadowMap` (`2048x2048`) strictly aligned around the hero vehicle and nearby props.
-
----
-
-## 4. Camera, Framing & Direction
-
-### Output Specifications
-- **Aspect Ratio:** `9:16` Vertical
-- **Resolution:** `1080 × 1920 px`
-- **Frame Rate:** `30 fps` (fixed-step Playwright capture)
-
-### Camera Movement Grammar
-1. **Low Chase Cam (Default — 55% of runtime):** Positioned `5.5–7.0m` behind and `2.0–2.6m` above hero bumper, FOV `42°–48°`, slight handheld/road vibration drift (`±0.03m` sin noise).
-2. **High-Angle Crane Reveal (20% of runtime):** Smoothly elevates to `18–35m` height pitching down `40°–60°` to display traffic density, lane splits, or approaching intersections.
-3. **Pure Top-Down Orthographic/Map View (15% of runtime):** Pitch `-88°` to `-90°` looking straight down. Used exclusively for **data/math/time-window explanations** (`144 m`, `12 s`, `2.5 HOURS`, green-strip visualization).
-4. **Dramatic Side/3-Quarter Tracking (10% of runtime):** Low angle tracking beside the hero car to showcase sparks, fire trails, overtaking moments, or wheel physics.
-- **Cut Cadence:** Hard cut or fast eased push-in every **`3.5s – 5.0s`** synced precisely to narration clause boundaries.
-
-### Back-to-Front Layering Stack
-1. **Layer 0 (Skybox & Horizon):** Procedural sky dome + cumulus cloud billboards + distant city silhouette + `FogExp2`.
-2. **Layer 1 (Static 3D World):** Roadway geometry, crosswalks, guardrails, sound walls, trees, buildings, marina/rails.
-3. **Layer 2 (Projected Asphalt Overlays):** Emissive semi-transparent ribbon meshes (`y = roadY + 0.03m`, `depthWrite: false`, `AdditiveBlending` or `NormalBlending` at `0.45–0.65` opacity) with animated UV chevrons (`red`, `green`, `blue`, `amber`).
-4. **Layer 3 (Dynamic 3D Entities):** Hero vehicle(s), NPC cars, trains, cranes, falling beams, orange cones.
-5. **Layer 4 (VFX Particles):** Additive spark streaks, volumetric smoke/dust sprites, fuel fire ribbon.
-6. **Layer 5 (World-Space / Screen-Projected UI):** Crisp dark pill badges (`144 m`, `12 s`) and bold yellow floating callout labels (`JUMP`, `SHOULDER`, `2.5 HOURS`) anchored to 3D world coordinates via `vector.project(camera)`.
+Technical Editing, Motion Graphics & Visual Style Breakdown
+​1. Pacing & Cuts
+​Average Shot Length (ASL): ~2.8 – 3.5 seconds across the narrative body; drops to ~1.2 – 1.8 seconds during high-tension horror sequences and jump-scares.
+​B-Roll / Motion Graphics Frequency:
+​Intro (00:00 – 00:18): Animated host avatar overlaid on blurred horror B-roll loops; CTA button (SUBSCRIBE / Bell icon) animates in at 00:12.
+​Sponsor Lower-Thirds: Clean bottom-banner overlay slides in periodically (00:29, 02:00, 02:30, 04:14, 06:15, 07:44).
+​Title Reveal: Full-screen atmospheric bumper at 00:19 – 00:25.
+​Transition Types:
+​Cross-Dissolves (~0.5 – 0.8s): Primary transition between sequential story scenes and establishing shots.
+​Hard Cuts: Used strictly for reaction shots, shock reveals, and jump-scares (e.g., 01:52, 03:05, 07:14).
+​Dip to Black (~0.4 – 0.6s): Separates major time jumps or act breaks (01:17, 02:13, 03:22, 03:56, 05:41).
+​Horizontal Whip/Pan Blur: Brief directional blur used between rapid perspective shifts (01:31, 03:11, 04:29).
+​Hook Rhythm (First 5 Seconds):
+​Static foreground host on left-third (x: ~25%), continuous slow-moving horror imagery behind (00:00 – 00:05), changing background clips roughly every 1.5 – 2.0s to maintain visual retention without cutting away from the host.
+​2. Camera & Motion
+​Easing Curves: Smooth ease-in-out (cubic-bezier(0.42, 0, 0.58, 1)) for pans and push-ins; snappy ease-out for UI pop-ins and jump-scare zooms.
+​Push-In / Pull-Out Speeds:
+​Dialogue/Atmosphere Shots: Slow, creeping scale-up (1.00 -> 1.06 to 1.00 -> 1.08 over 3 – 5s).
+​Horror/Reveal Shots: Faster punch-in (1.00 -> 1.15 over 1.5s) to heighten claustrophobia.
+​Handheld Drift: Subtle low-frequency sinusoidal camera shake (±2–4px) added strictly during panic/possession beats; locked-off tripod feel elsewhere.
+​Parallax Depth Layers: 2.5D separation using foreground character cutouts over slightly defocused (Gaussian Blur: 4–8px) background plates, plus floating animated elements (bats, glowing jars, fog overlays) drifting at independent speeds.
+​Kinetic Typography Timing: Not used for narration; UI CTAs and title logo enter with a fast opacity fade + slight upward settle (0.3s duration).
+​3. Color Palette & Lighting
+​Background (Night / Horror Base): Deep Desaturated Navy/Charcoal (#0B101B, #121826, #1C2434).
+​Primary Text / Logo Fill: Off-White (#F4F4F4) for UI/end-screen text; Pure Black (#050505) inside white pills/buttons.
+​Highlight / Accent Color:
+​Supernatural Glow: Cyan/Ice Blue (#4DA8DA, #8CE0FF).
+​Horror / Blood / CTA Accent: Crimson Red (#9E1B1B, #E62117 for YouTube Subscribe button).
+​Warm Practical Lights: Streetlamp/Bedroom Amber (#D49A45).
+​Shadows: Crushed cool-tinted blacks (#030508) with thick, clean black comic-style character lineart (#080808).
+​Ambient Glow & Vignette: Heavy circular edge vignette (approx. 35–45% opacity, feather 40%), plus localized radial bloom behind the moon (00:22), lamps, and cursed objects.
+​4. Typography & Captions
+​Narration Captions: None. Zero burned-in subtitles are used during the story.
+​Font Style / Weight:
+​UI / Lower-Thirds: Clean, bold Geometric Sans-Serif (e.g., Inter, Montserrat, or Roboto Bold).
+​Title / End-Screen Headers: Distressed/Grungy Horror Brush Display font.
+​Placement (Safe-Zone %):
+​Watermark Logo: Top-right corner (x: ~88%, y: ~8%), ~6% frame height.
+​Lower-Third Banner: Full-width anchored at bottom (y: 85% – 100%), clear of the central focal subject.
+​Pop/Bounce Animation: Simple slide-up or scale pop (0.95 -> 1.00) for the subscribe button and pill CTAs (WATCH NOW).
+​Stroke / Shadow: Minimal soft drop-shadow on the end-screen display text; flat, vector-crisp styling on lower-third badges without heavy outlines.
+​Active-Word Highlight Rules: N/A (no word-by-word captions).
+​5. Audio & SFX Architecture
+​Voice Pacing: Measured, deliberate storytelling cadence (~110–125 WPM), with intentional dramatic pauses (0.5 – 1.2s) right before reveals.
+​Music Volume Bed: Dark ambient synth/drone bed sitting roughly -18 dB to -22 dB under the voiceover.
+​Ducking & Dropouts:
+​Slight dynamic ducking (-2 to -3 dB) during dense narration.
+​Sudden brief silence/low-pass drop (0.5 – 1.0s) immediately prior to major shock visuals, followed by a heavy impact hit.
+​SFX Types Used:
+​Cuts/Transitions: Subtle low-end whooshes and atmospheric swells.
+​Reveals/Scares: Metallic stingers, deep sub-bass booms/risers, glass/pot shattering, eerie whispering/laughing textures.
+​UI Pops: Crisp mouse click and bell chime (00:12 – 00:15).
+​6. Cleanliness Rules
+​Cinematic Letterboxing: Persistent top and bottom black bars (2.39:1 scope crop inside a 16:9 frame) instantly elevate the 2D animation into a theatrical look.
+​What is NOT on Screen:
+​No burned-in subtitles cluttering the artwork.
+​No corner progress bars, chapter HUDs, or floating emojis.
+​No competing background text, neon pop-ups, or rapid TikTok-style zoom-shake spam during standard narration.
+​Subject Framing: Single clear focal point per shot; faces sit cleanly inside the center or rule-of-thirds vertical lines with desaturated, blurred backgrounds providing depth without distraction.to 3D world coordinates via `vector.project(camera)`.
 7. **Layer 6 (Screen-Space Captions & Brand Watermark):** HTML/CSS overlay rendered crisp above WebGL canvas.
 
 ---
